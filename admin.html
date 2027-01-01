@@ -876,13 +876,22 @@ document.addEventListener('click', async function (ev) {
       if (!r.ok || !r.json || !r.json.content) continue;
       try {
         var txt = decodeURIComponent(escape(atob(String(r.json.content).replace(/\s+/g,''))));
+        // 优先走原生桥，直接落到 /storage/emulated/0/Download/DSH-Go/
+        if (window.AdminApp && window.AdminApp.saveFile) {
+          var res = String(window.AdminApp.saveFile(nm, txt) || '');
+          if (res.indexOf('OK:') === 0) {
+            log('ok','已存到 ' + res.slice(3));
+            continue;
+          }
+          log('warn','原生保存失败：' + res.replace(/^ERR:/,'') + '，改用浏览器下载');
+        }
         var blob = new Blob([txt], {type:'application/json'});
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = nm;
         document.body.appendChild(a); a.click();
         setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-        log('ok','已接收（下载）' + nm);
+        log('ok','已接收（浏览器下载）' + nm + ' → 下载目录（DSH-Go 由浏览器决定不了）');
       } catch(e){ log('err','接收失败：' + e.message); }
     }
   }
