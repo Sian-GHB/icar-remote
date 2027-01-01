@@ -1,0 +1,29 @@
+{
+  "v": "1.0.83",
+  "upd": {
+    "version": "1.0.83",
+    "url": "",
+    "forced": false,
+    "notes": [
+      "修复已知问题"
+    ]
+  },
+  "notice": {
+    "text": "本软件免费分享，开发者 @小阿山 ，软件仅供学习参考，最终所有解释权归 @小阿山 所有！",
+    "button": "我知道了",
+    "forced": true,
+    "action": ""
+  },
+  "disable": {
+    "on": false,
+    "msg": "本软件已暂停使用，请等候通知。"
+  },
+  "kill": false,
+  "island": {
+    "on": false,
+    "title": "通知",
+    "msg": "",
+    "interval": 5,
+    "kind": "err"
+  }
+}

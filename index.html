@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iCar Remote 管理台</title>
+<style>
+ body{margin:0;background:#0b1018;color:#eef3ff;font:14px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif;padding:16px;padding-bottom:40px}
+ h1{font-size:18px;margin:4px 0 6px}
+ .sub{font-size:12px;color:#8fa2bd;margin:0 0 14px}
+ .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;margin-bottom:14px}
+ .card h2{font-size:15px;margin:0 0 10px}
+ label{display:block;font-size:12px;color:#9fb0cc;margin:8px 0 4px}
+ input,textarea,select{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);
+  border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
+ textarea{min-height:88px;resize:vertical}
+ .row{display:flex;gap:10px}.row>*{flex:1}
+ .chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:#dbe6f7}
+ .chk input{width:auto}
+ button{background:#e8f0ff;color:#0b1018;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+ button:disabled{opacity:.45;cursor:not-allowed}
+ button.ghost{background:rgba(255,255,255,.12);color:#eef3ff;border:1px solid rgba(255,255,255,.28)}
+ button.small{padding:8px 12px;font-size:12px;border-radius:10px}
+ .tip{font-size:12px;color:#8fa2bd;margin-top:8px}
+ code{background:rgba(255,255,255,.12);padding:1px 5px;border-radius:5px;font-size:12px}
+ .state{font-size:12.5px;margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#a9b8cd}
+ .state.ok{color:#8df0b4;border-color:rgba(120,240,170,.45);background:rgba(70,220,130,.12)}
+ .state.bad{color:#ff9b9b;border-color:rgba(255,120,120,.45);background:rgba(255,80,80,.12)}
+ .log{font:12px/1.7 ui-monospace,Menlo,Consolas,monospace;max-height:44vh;overflow-y:auto;background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;margin-top:8px}
+ .ln{display:flex;gap:8px;padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+ .ln:last-child{border-bottom:0}
+ .ts{color:#6f8199;flex:none}
+ .tag{flex:none;padding:0 6px;border-radius:6px;font-size:11px;background:rgba(255,255,255,.12)}
+ .ln.ok .tag{background:rgba(70,220,130,.25);color:#8df0b4}
+ .ln.err .tag{background:rgba(255,80,80,.25);color:#ff9b9b}
+ .ln.warn .tag{background:rgba(255,200,70,.22);color:#ffd88a}
+ .ln.info .tag{background:rgba(120,170,255,.22);color:#a9c8ff}
+ .ln .tx{color:#dbe6f7;word-break:break-word}
+ .ln.err .tx{color:#ffc9c9}
+ .tools{display:flex;gap:8px;margin-bottom:6px}
+
+ body{padding-top:0}
+ .logbar{position:sticky;top:0;z-index:99;background:rgba(8,12,22,.94);backdrop-filter:blur(10px);
+   border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 10px;margin:0 0 12px;
+   box-shadow:0 8px 26px rgba(0,0,0,.45)}
+ .logbar h3{margin:0 0 6px;font-size:12.5px;color:#9fb0cc;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .logbar .log{max-height:26vh;margin-top:0}
+ .logbar .tools{margin:0}
+ .fbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+ .fbar button{flex:1;min-width:96px;padding:9px 10px;font-size:12.5px;border-radius:10px}
+
+ .fbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+ .fbitem{position:relative;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 9px;background:rgba(255,255,255,.05);cursor:pointer;font-size:12px}
+ .fbitem.sel{border-color:#8df0b4;background:rgba(70,220,130,.14)}
+ .fbitem .nm{font-weight:600;word-break:break-all;color:#eef3ff}
+ .fbitem .mt{color:#8fa2bd;font-size:11px;margin-top:3px}
+ .fbitem .ck{position:absolute;right:6px;top:6px;width:18px;height:18px}
+ .fbprev{margin-top:10px;border:1px dashed rgba(255,255,255,.22);border-radius:12px;padding:10px;font-size:12.5px}
+ .fbprev img{max-width:100%;border-radius:10px;margin-top:8px}
+ .fbprev pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:#a9b8cd}
+</style></head><body>
+<div class="logbar" id="logbar">
+  <h3><span>操作日志（最新在下）</span>
+    <span class="tools"><button class="ghost small" id="clrLog">清空</button><button class="ghost small" id="copyLog">复制</button></span>
+  </h3>
+  <div class="log" id="log"></div>
+</div>
+<h1>iCar Remote 远程管理台</h1>
+<p class="sub">每个区块底部都有「清空本区 / 同步云端 / 上传本区」：输入了不点「上传本区」不会生效；上传成功后该区表单自动清空。</p>
+
+<div class="card">
+  <h2>0. 连接 GitHub</h2>
+  <label>仓库</label><input id="repo" value="Sian-GHB/icar-remote">
+  <label>Token（访问令牌，已预填）</label><input id="tok" type="password" placeholder="ghp_... 本机已填，一般不用改">
+  <div class="row" style="margin-top:10px">
+    <button class="ghost small" id="testBtn">测试连接</button>
+    <button class="ghost small" id="loadBtn">读取云端配置</button>
+  </div>
+  <div class="state" id="connState">未检查。点「测试连接」看看 Token 和仓库通不通。</div>
+</div>
+
+<div class="card">
+  <h2>1. 更新页</h2>
+  <label>新版本号（下一个是 1.0.85，依次往上）</label><input id="u_ver" placeholder="1.0.85">
+  <label>更新跳转链接（网盘分享页）</label><input id="u_url" placeholder="https://pan.baidu.com/s/...">
+  <label>更新说明（一行一条）</label><textarea id="u_notes" placeholder="修复已知问题"></textarea>
+  <div class="chk"><input type="checkbox" id="u_forced"><span>强制更新（不更新不能用；勾选即上传）</span></div>
+  <p class="tip">勾了「强制更新」，软件收到就会弹窗且点不掉；不勾就是可「稍后」的普通更新。</p>
+  <div class="row" style="margin-top:10px">
+    <button id="saveBtn">保存并上传全部</button>
+  </div>
+
+  <div class="fbar">
+    <button class="ghost small" data-act="clear" data-sec="upd">清空本区</button>
+    <button class="ghost small" data-act="sync" data-sec="upd">同步云端</button>
+    <button class="small" data-act="upload" data-sec="upd">上传本区</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>2. 公告页</h2>
+  <label>公告内容</label><textarea id="n_text">本软件免费分享，开发者 @小阿山 ，软件仅供学习参考，最终所有解释权归 @小阿山 所有！</textarea>
+  <label>弹窗按钮文字（默认「我知道了」；写含「更新」二字，例如「立即更新」→ 点了直接进更新）</label>
+  <input id="n_btn" placeholder="我知道了">
+  <div class="chk"><input type="checkbox" id="n_force" checked><span>发布后强制弹一次（不看也得看）</span></div>
+  <div class="row" style="margin-top:10px">
+    <button id="n_pub">发布公告（立刻弹）</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="ghost small" id="n_push">立即触发更新（用第 1 页的版本号和链接）</button>
+  </div>
+  <p class="tip">公告不用填版本号。每次点「发布公告」都会重新弹一次。</p>
+
+  <div class="fbar">
+    <button class="ghost small" data-act="clear" data-sec="not">清空本区</button>
+    <button class="ghost small" data-act="sync" data-sec="not">同步云端</button>
+    <button class="small" data-act="upload" data-sec="not">上传本区</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>3. 软件停用 / 报废</h2>
+  <div class="chk"><input type="checkbox" id="d_on"><span>开启软件停用（勾选即上传；用户打开只弹提示，核心代码不跑）</span></div>
+  <label>停用弹窗文案</label><textarea id="d_msg">本软件已暂停使用，请等候通知。</textarea>
+  <div class="chk"><input type="checkbox" id="kill"><span>远程删除核心功能（勾选即上传；软件直接报废，本地数据清空）</span></div>
+  <p class="tip">两个开关都很重。取消勾选「开启软件停用」也会立刻上传，软件下次联网自己恢复。</p>
+
+  <div class="fbar">
+    <button class="ghost small" data-act="clear" data-sec="dis">清空本区</button>
+    <button class="ghost small" data-act="sync" data-sec="dis">同步云端</button>
+    <button class="small" data-act="upload" data-sec="dis">上传本区</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>4. 加群 / 赞助作者 弹窗</h2>
+  <p class="tip">文本 + 图片（≤600KB，自动转 base64）。勾「重开软件强制弹出」后，用户下次开 App 会弹一次。</p>
+  <label>加群 · 文本</label><textarea id="g_text" placeholder="QQ 群号 / 说明"></textarea>
+  <label>加群 · 图片</label><input id="g_img" type="file" accept="image/*" style="font-size:12px">
+  <div class="chk"><input type="checkbox" id="g_force"><span>加群：重开软件强制弹出一次</span></div>
+  <label>赞助作者 · 文本</label><textarea id="d_text2" placeholder="感谢支持 · 收款说明"></textarea>
+  <label>赞助 · 图片</label><input id="d_img" type="file" accept="image/*" style="font-size:12px">
+  <div class="chk"><input type="checkbox" id="d_force"><span>赞助：重开软件强制弹出一次</span></div>
+  <div class="fbar">
+    <button class="ghost small" data-act="clear" data-sec="abt">清空本区</button>
+    <button class="ghost small" data-act="sync" data-sec="abt">同步云端</button>
+    <button class="small" data-act="upload" data-sec="abt">上传本区</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>5. 星空岛远程通知</h2>
+  <div class="chk"><input type="checkbox" id="i_on"><span>开启星空岛远程通知（勾选即上传）</span></div>
+  <label>通知标题（最多 24 字）</label><input id="i_title" maxlength="24" value="通知">
+  <label>通知内容（最多 200 字；会从圆孔展开成胶囊显示）</label><textarea id="i_msg" maxlength="200" placeholder="例如：今晚 23:00 系统维护，期间可能短时不可用"></textarea>
+  <label>循环弹出间隔（1–60）</label>
+  <div class="row">
+    <input id="i_interval" type="number" min="1" max="60" value="30">
+    <select id="i_unit" style="max-width:120px">
+      <option value="sec">秒</option><option value="min">分</option><option value="hour">时</option>
+      <option value="day">天</option><option value="month">月</option>
+    </select>
+  </div>
+  <label>图标样式</label>
+  <select id="i_kind"><option value="info">普通（无图标色）</option><option value="ok">绿色（成功）</option><option value="err">红色（报错）</option></select>
+  <div class="row" style="margin-top:10px">
+    <button id="i_pub">发布星空岛通知（立刻弹 + 循环）</button>
+  </div>
+  <p class="tip">勾了开关后，软件会在前台时按间隔循环从圆孔弹出这条通知；把开关取消就会停止并收回圆孔。</p>
+
+  <div class="fbar">
+    <button class="ghost small" data-act="clear" data-sec="isl">清空本区</button>
+    <button class="ghost small" data-act="sync" data-sec="isl">同步云端</button>
+    <button class="small" data-act="upload" data-sec="isl">上传本区</button>
+  </div>
+</div>
+
+
+<div class="card" id="fbCard">
+  <h2>6. 问题反馈（用户上传）</h2>
+  <div class="row" style="margin-top:6px">
+    <button class="ghost small" id="fbRefresh">刷新列表</button>
+    <button class="ghost small" id="fbDelSel">删除所选</button>
+    <button class="ghost small" id="fbGetSel">接收所选</button>
+  </div>
+  <p class="tip">列表来自仓库 feedback/；点一条可预览（全名＝用户的问题描述），勾选后长可在「删除/接收」批量处理。</p>
+  <div id="fbList" class="fbgrid">点「刷新列表」读取。</div>
+  <div id="fbPreview" class="fbprev" style="display:none"></div>
+</div>
+
+
+<script>
+const KEY = 'SianGHB#2027';
+const $ = id => document.getElementById(id);
+let cfg = { v:'1.0.83', upd:{version:'1.0.83',url:'',forced:false,notes:['当前已是最新版本']},
+  notice:{text:'本软件免费分享，开发者 @小阿山 ，软件仅供学习参考，最终所有解释权归 @小阿山 所有！',button:'我知道了'},
+  disable:{on:false,msg:'本软件已暂停使用，请等候通知。'}, kill:false };
+
+/* ---------- 日志 ---------- */
+const logBox = $('log');
+function nowStr(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
+function log(level, text){
+  const lv = {ok:'成功', err:'失败', warn:'注意', info:'步骤'}[level] || '信息';
+  const el = document.createElement('div');
+  el.className = 'ln ' + level;
+  el.innerHTML = '<span class="ts">'+nowStr()+'</span><span class="tag">'+lv+'</span><span class="tx"></span>';
+  el.querySelector('.tx').textContent = text;
+  logBox.appendChild(el);            // 最新消息在最下面
+  logBox.scrollTop = logBox.scrollHeight;
+}
+function setState(text, kind){
+  const el = $('connState');
+  el.textContent = text;
+  el.className = 'state' + (kind ? ' '+kind : '');
+}
+$('clrLog').onclick = function(){ logBox.innerHTML=''; log('info','日志已清空'); };
+$('copyLog').onclick = function(){
+  const t = Array.prototype.map.call(logBox.querySelectorAll('.ln'), n => n.innerText.replace(/\n/g,' ')).join('\n');
+  try { navigator.clipboard.writeText(t); log('ok','日志已复制'); } catch(e){ log('warn','复制失败，请手选'); }
+};
+
+/* ---------- 编解码 ---------- */
+function enc(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  const kb = new TextEncoder().encode(KEY);
+  const out = new Uint8Array(raw.length);
+  for (let i=0;i<raw.length;i++) out[i] = raw[i] ^ kb[i%kb.length];
+  let bin=''; for (const b of out) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+function dec(fileB64){
+  // fileB64 = remote.dat 文件内容（base64 of XOR bytes）；GitHub API 还会把它再包一层 base64
+  const bin = atob(String(fileB64||'').replace(/\s+/g,''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  const kb = new TextEncoder().encode(KEY);
+  const out = new Uint8Array(bytes.length);
+  for (let i=0;i<bytes.length;i++) out[i]=bytes[i]^kb[i%kb.length];
+  return JSON.parse(new TextDecoder().decode(out));
+}
+
+/* ---------- GitHub API 调用（每次都返回中文说明） ---------- */
+function errCn(status, body){
+  if (status === 401) return 'Token 无效或已过期（401）。去 GitHub 重新生成一个填进上面。';
+  if (status === 403) return '没有权限或被限流（403）。检查 Token 的 repo 权限；若 message 含 rate limit 就是调用太频繁，等几分钟。';
+  if (status === 404) return '仓库或文件不存在（404）。检查仓库名是不是 Sian-GHB/icar-remote。';
+  if (status === 409 || status === 422) return '云端文件被别处改过，SHA 对不上（409/422）。重新读取云端配置再试一次。';
+  if (status >= 500) return 'GitHub 服务出错（'+status+'）。稍后再试。';
+  return 'GitHub 返回 '+status+'：'+String(body||'').slice(0,160);
+}
+async function gh(method, path, bodyObj, tok, label){
+  const url = 'https://api.github.com/repos/' + $('repo').value.trim() + path;
+  log('info', (label||'请求') + ' → ' + (method||'GET') + ' ' + path);
+  let r;
+  try {
+    r = await fetch(url, {
+      method: method || 'GET',
+      headers: Object.assign({ 'Accept':'application/vnd.github+json' },
+        tok ? {'Authorization':'Bearer '+tok} : {}, bodyObj ? {'Content-Type':'application/json'} : {}),
+      // GitHub API 的 content 必须是「文件内容的 base64」；文件内容本身可能已是 base64 文本（remote.dat），
+      // 这里统一按 UTF-8 文本再包一层 base64
+      body: bodyObj ? JSON.stringify(Object.assign({}, bodyObj,
+        { content: btoa(unescape(encodeURIComponent(bodyObj.content))) })) : undefined,
+      cache: 'no-store'
+    });
+  } catch (e) {
+    log('err', '网络不通：' + e.message + '（可能是没网或访问不了 api.github.com）');
+    return { ok:false, status:0, netErr:e.message };
+  }
+  const text = await r.text();
+  let json = null; try { json = JSON.parse(text); } catch(e){}
+  if (!r.ok) {
+    const msg = errCn(r.status, text);
+    log('err', msg);
+    return { ok:false, status:r.status, json, text, msg };
+  }
+  return { ok:true, status:r.status, json, text };
+}
+
+/* ---------- 表单 → 配置 ---------- */
+function collect(){
+  const notes = $('u_notes').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  cfg.v = $('u_ver').value.trim() || cfg.v || '1.0.83';
+  cfg.upd = { version: $('u_ver').value.trim() || cfg.v, url: $('u_url').value.trim(),
+    forced: $('u_forced').checked, notes: notes.length?notes:['修复已知问题'] };
+  cfg.notice = cfg.notice || {};
+  cfg.notice.text = $('n_text').value.trim();
+  cfg.notice.forced = $('n_force').checked;
+  cfg.notice.button = ($('n_btn').value.trim() || '我知道了');
+  cfg.notice.action = cfg.notice.button.indexOf('更新') >= 0 ? 'update' : '';
+  cfg.disable = { on: $('d_on').checked, msg: $('d_msg').value.trim() || '本软件已暂停使用，请等候通知。' };
+  cfg.kill = $('kill').checked;
+  cfg.island = {
+    on: $('i_on').checked,
+    title: ($('i_title').value.trim() || '通知'),
+    msg: $('i_msg').value.trim(),
+    amount: Math.max(1, Math.min(60, parseInt($('i_interval').value, 10) || 30)),
+    unit: $('i_unit').value,
+    kind: $('i_kind').value
+  };
+  cfg.about = cfg.about || {};
+  cfg.about.group = { text: $('g_text').value.trim(), img: gImgB64, forceOnBoot: $('g_force').checked, id: (cfg.about.group && cfg.about.group.id) || Date.now() };
+  cfg.about.donate = { text: $('d_text2').value.trim(), img: dImgB64, forceOnBoot: $('d_force').checked, id: (cfg.about.donate && cfg.about.donate.id) || Date.now() };
+  return cfg;
+}
+function fill(c){
+  if(!c) return;
+  $('u_ver').value = c.upd && c.upd.version || '';
+  $('u_url').value = c.upd && c.upd.url || '';
+  $('u_notes').value = (c.upd && c.upd.notes || []).join('\n');
+  $('u_forced').checked = !!(c.upd && c.upd.forced);
+  $('n_text').value = c.notice && c.notice.text || '';
+  $('n_force').checked = !(c.notice && c.notice.forced === false);
+  $('n_btn').value = (c.notice && c.notice.button) || '我知道了';
+  $('d_on').checked = !!(c.disable && c.disable.on);
+  $('d_msg').value = c.disable && c.disable.msg || '';
+  $('kill').checked = !!c.kill;
+  if (c.island) {
+    $('i_on').checked = !!c.island.on;
+    $('i_title').value = c.island.title || '通知';
+    $('i_msg').value = c.island.msg || '';
+    $('i_interval').value = c.island.amount || c.island.interval || 30;
+    $('i_unit').value = c.island.unit || 'sec';
+    $('i_kind').value = c.island.kind || 'info';
+  }
+  cfg = c;
+}
+
+/* ---------- 一次上传 ---------- */
+/**
+ * 上传：sec 为空 = 全部；sec='upd'|'not'|'dis'|'isl' 只上传该分区（其余沿用 cfg 里的云端值）
+ */
+async function upload(reason, extraLog, sec){
+  const repo = $('repo').value.trim();
+  const tok = $('tok').value.trim();
+  if (!repo) { log('err','仓库名是空的，先填仓库'); return false; }
+  if (!tok) { log('err','Token 是空的，填上 Token 才能上传'); return false; }
+  log('info','开始上传（原因：' + (reason||'保存') + (sec ? ('，分区：' + ({upd:'更新页',not:'公告页',dis:'停用',isl:'星空岛'}[sec]||sec)) : '，全部') + '）');
+  const c = collect();
+  // 只传一个分区时：其它分区恢复成 cfg 里已同步的云端值，避免把未上传的编辑带出去
+  if (sec === 'upd') { c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; c.about = cfg.about; }
+  else if (sec === 'not') { c.upd = cfg.upd; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; c.about = cfg.about; }
+  else if (sec === 'dis') { c.upd = cfg.upd; c.notice = cfg.notice; c.island = cfg.island; c.about = cfg.about; }
+  else if (sec === 'isl') { c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.about = cfg.about; }
+  else if (sec === 'abt') { c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; }
+  if (reason === 'n_pub') c.notice.id = Date.now();
+  if (reason === 'push_update') c.upd.push = Date.now();
+  // 更新区被「上传本区 / 触发更新 / 勾强制更新」时换一个 upd.id：
+  // 客户端只认 id 变了才重新弹一次，之后看过就不再重复（避免每次开 App 都弹）
+  var touchesUpd = (sec === 'upd') || (reason === 'push_update') || (reason === 'toggle-u_forced') || (!sec && reason === 'save');
+  if (touchesUpd) c.upd.id = Date.now();
+
+  log('info','本地加密中（XOR + base64）…');
+  let encStr;
+  try { encStr = enc(c); } catch(e){ log('err','本地加密失败：'+e.message); return false; }
+  log('ok','本地加密完成，密文 '+encStr.length+' 字符');
+
+  // 读现有 SHA
+  log('info','读取云端 remote.dat 当前版本（拿 SHA）…');
+  const g = await gh('GET', '/contents/remote.dat?ref=main', null, tok, '查询 SHA');
+  const sha = g.ok && g.json ? g.json.sha : null;
+  if (g.ok) log('ok','已拿到云端 SHA：' + (sha||'').slice(0,10) + '…');
+  else log('warn','没拿到 SHA（上面有原因）；继续尝试直接创建，如果冲突会提示你重新读取。');
+
+  log('info','上传 remote.dat → GitHub …');
+  const a = await gh('PUT', '/contents/remote.dat', { message: 'remote ' + reason + ' ' + c.v, content: encStr, sha: sha||undefined }, tok, '写 remote.dat');
+  if (!a.ok) { log('err','上传 remote.dat 失败，云端没变'); return false; }
+  log('ok','remote.dat 写入成功（提交 '+((a.json&&a.json.commit&&a.json.commit.sha)||'') .slice(0,8) +'）');
+
+  log('info','上传 update.json（明文备份，方便人看）…');
+  const gu = await gh('GET', '/contents/update.json?ref=main', null, tok, '查询 update.json SHA');
+  const usha = gu.ok && gu.json ? gu.json.sha : null;
+  if (usha) log('ok','update.json 的 SHA：'+usha.slice(0,10)+'…');
+  const b = await gh('PUT', '/contents/update.json', { message: 'plain backup ' + reason + ' ' + c.v, content: JSON.stringify(c,null,2), sha: usha||undefined }, tok, '写 update.json');
+  if (b.ok) log('ok','update.json 写入成功');
+  else log('warn','update.json 写入失败（不影响软件，remote.dat 已经成功）');
+
+  // 回读校验
+  log('info','云端同步验证：读回 remote.dat 并解码比对…');
+  const rv = await gh('GET', '/contents/remote.dat?ref=main&_t=' + Date.now(), null, tok, '回读校验');
+  if (!rv.ok || !rv.json || !rv.json.content) { log('err','回读失败，没法确认云端内容（上面有原因）'); return true; }
+  let back = null;
+  try { back = dec(atob(String(rv.json.content||'').replace(/\s+/g,''))); } catch(e){ log('err','回读内容解码失败：'+e.message); return true; }
+  const diffs = [];
+  const cmp = (name, a1, b1) => { if (String(a1) !== String(b1)) diffs.push(name+'：云端='+b1+'，本地='+a1); };
+  cmp('版本号', c.v, back.v);
+  cmp('更新版本', c.upd.version, back.upd && back.upd.version);
+  cmp('更新链接', c.upd.url, back.upd && back.upd.url);
+  cmp('强制更新', c.upd.forced, back.upd && back.upd.forced);
+  cmp('公告内容', c.notice.text, back.notice && back.notice.text);
+  cmp('公告按钮', c.notice.button, back.notice && back.notice.button);
+  cmp('公告强制', c.notice.forced, back.notice && back.notice.forced);
+  cmp('停用开关', c.disable.on, back.disable && back.disable.on);
+  cmp('停用文案', c.disable.msg, back.disable && back.disable.msg);
+  cmp('远程报废', c.kill, back.kill);
+  cmp('星空岛通知开关', c.island.on, back.island && back.island.on);
+  cmp('星空岛通知内容', c.island.msg, back.island && back.island.msg);
+  cmp('星空岛间隔', c.island.amount + c.island.unit, (back.island && back.island.amount) + (back.island && back.island.unit));
+  if (diffs.length) { diffs.forEach(d=>log('err','云端不一致 → '+d)); }
+  else log('ok','云端一致 ✓  —— 版本 '+back.v+'，强制更新='+(back.upd&&back.upd.forced?'是':'否')+'，停用='+((back.disable&&back.disable.on)?'是':'否')+'，报废='+(back.kill?'是':'否')+'，公告='+((back.notice&&back.notice.text)||'').slice(0,14)+'…，星空岛='+((back.island&&back.island.on)?('开/'+back.island.interval+'秒'):'关'));
+
+  // 验证客户端可读的三个地址
+  log('info','验证客户端读取地址（GitHub API / Pages / jsDelivr）是否可达…');
+  const urls = [
+    ['GitHub API','https://api.github.com/repos/'+repo+'/contents/remote.dat?ref=main'],
+    ['GitHub Pages','https://' + repo.split('/')[0].toLowerCase() + '.github.io/' + repo.split('/')[1] + '/remote.dat'],
+    ['jsDelivr','https://fastly.jsdelivr.net/gh/'+repo+'@main/remote.dat']
+  ];
+  for (const [name,u] of urls) {
+    try {
+      const r = await fetch(u + (u.indexOf('?')>=0?'&':'?') + '_t='+Date.now(), {cache:'no-store'});
+      log(r.ok?'ok':'warn', name+' 读取：' + (r.ok ? '可达（'+r.status+'）' : '不可达（'+r.status+'），客户端会用下一个地址'));
+    } catch(e){ log('warn', name+' 读取失败：'+e.message+'（客户端会自动用下一个地址）'); }
+  }
+
+  log('ok','上传全部完成。' + (extraLog ? ' ' + extraLog : ''));
+  return true;
+}
+
+/* ---------- 按钮绑定 ---------- */
+$('testBtn').onclick = async () => {
+  const repo=$('repo').value.trim(), tok=$('tok').value.trim();
+  if (!tok) { log('err','没填 Token，先填 Token'); setState('Token 为空', 'bad'); return; }
+  log('info','测试连接：查当前 Token 对应的账号…');
+  let r;
+  try { r = await fetch('https://api.github.com/user', {headers:{Authorization:'Bearer '+tok},cache:'no-store'}); }
+  catch(e){ log('err','连不上 GitHub：'+e.message); setState('连不上 GitHub（网络或墙）', 'bad'); return; }
+  if (r.status === 401) { log('err','Token 无效或已过期（401）'); setState('Token 无效或过期（401）', 'bad'); return; }
+  if (!r.ok) { log('err','查询账号失败，HTTP '+r.status); setState('查询账号失败 HTTP '+r.status, 'bad'); return; }
+  const me = await r.json();
+  log('ok','Token 有效，账号：' + me.login);
+  const g = await gh('GET', '/contents/remote.dat?ref=main', null, tok, '检查仓库权限');
+  if (!g.ok) { setState('账号 '+me.login+' 正常，但读不到仓库 '+repo, 'bad'); return; }
+  if (g.json && g.json.sha) {
+    setState('连接正常 ✓ 账号 '+me.login+' · 仓库 '+repo+' 可读可写', 'ok');
+    log('ok','仓库可以读，SHA：'+g.json.sha.slice(0,10)+'…');
+  } else {
+    setState('连接正常 ✓，但仓库里还没 remote.dat', 'warn');
+    log('warn','仓库里没有 remote.dat，第一次上传会自动创建');
+  }
+};
+
+$('loadBtn').onclick = async () => {
+  const repo=$('repo').value.trim(), tok=$('tok').value.trim();
+  log('info','读取云端配置：GET remote.dat（走 GitHub API，实时）');
+  if (!tok) { log('err','没填 Token'); return; }
+  const g = await gh('GET', '/contents/remote.dat?ref=main&_t='+Date.now(), null, tok, '读配置');
+  if (!g.ok || !g.json || !g.json.content) { log('err','读取失败，表单保持原样'); return; }
+  try {
+    const fileText = atob(String(g.json.content||'').replace(/\s+/g,''));
+    const c = dec(fileText);
+    fill(c);
+    log('ok','读取并解码成功：版本 '+c.upd.version+'，强制='+(c.upd.forced?'是':'否')+'，停用='+(c.disable.on?'是':'否')+'，报废='+(c.kill?'是':'否'));
+    log('info','已填入下面表单；要改就直接改，再点上传按钮');
+  } catch(e){ log('err','云端内容解码失败：'+e.message); }
+};
+
+$('saveBtn').onclick = async () => {
+  $('saveBtn').disabled = true;
+  log('info','点击：保存并上传');
+  try { await upload('save','控制软件会在 55 秒内同步到。'); } finally { $('saveBtn').disabled = false; }
+};
+
+$('n_pub').onclick = async () => {
+  $('n_pub').disabled = true;
+  log('info','点击：发布公告');
+  try {
+    const ok = await upload('n_pub','新公告已发布，软件最多 55 秒内弹出（用户必须点「我知道了」）。');
+    if (ok) log('ok','公告发布完成');
+  } finally { $('n_pub').disabled = false; }
+};
+
+$('n_push').onclick = async () => {
+  $('n_push').disabled = true;
+  log('info','点击：立即触发更新');
+  try {
+    const v = $('u_ver').value.trim();
+    if (!v) { log('err','第 1 页的版本号是空的，先填版本号'); return; }
+    const ok = await upload('push_update','已触发更新：软件最多 55 秒内弹更新窗。');
+    if (ok) log('ok','更新触发完成');
+  } finally { $('n_push').disabled = false; }
+};
+
+$('i_pub').onclick = async () => {
+  $('i_pub').disabled = true;
+  log('info','点击：发布星空岛通知');
+  try {
+    if (!$('i_msg').value.trim()) { log('err','星空岛通知内容是空的'); return; }
+    if (!$('i_on').checked) { $('i_on').checked = true; log('warn','开关是关的，已经帮你勾上'); }
+    cfg.island = Object.assign({}, cfg.island || {}, { id: Date.now() });
+    const ok = await upload('island_pub','星空岛通知已发布，软件会按 ' + $('i_interval').value + ' 秒间隔循环弹。');
+    if (ok) log('ok','星空岛通知发布完成');
+  } finally { $('i_pub').disabled = false; }
+};
+
+['u_forced','d_on','kill','i_on'].forEach(function(id){
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('change', async function () {
+    const names = {u_forced:'强制更新', d_on:'软件停用', kill:'远程报废', i_on:'星空岛通知'};
+    el.disabled = true;
+    var sec = (id === 'u_forced') ? 'upd' : (id === 'i_on' ? 'isl' : 'dis');
+    log('warn','检测到勾选变化：' + names[id] + ' → ' + (el.checked ? '开启' : '关闭') + '，立刻上传本区');
+    try {
+      var ok = await upload('toggle-' + id, '', sec);
+      if (ok) { log('ok','开关已写完云端'); clearSec(sec); log('warn','本区表单已清空（等下次同步或重新填写）'); }
+    } finally { el.disabled = false; }
+  });
+});
+
+
+/* 图片（base64，限 600KB 原图 → 自动压到 640px） */
+var gImgB64 = '', dImgB64 = '';
+function readImg(input, cb){
+  var f = input.files && input.files[0];
+  if (!f) { cb(''); return; }
+  if (f.size > 4 * 1024 * 1024) { log('err','图片太大（>4MB），换一张'); cb(''); return; }
+  var fr = new FileReader();
+  fr.onload = function(){
+    var im = new Image();
+    im.onload = function(){
+      var w = Math.min(640, im.width), h = Math.round(im.height * (w / im.width));
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(im, 0, 0, w, h);
+      var b = cv.toDataURL('image/jpeg', 0.72).split(',')[1] || '';
+      log('ok','图片已处理（' + Math.round(b.length / 1024) + ' KB base64）');
+      cb(b);
+    };
+    im.onerror = function(){ log('err','图片读不出来'); cb(''); };
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+}
+document.addEventListener('change', function(ev){
+  if (ev.target.id === 'g_img') readImg(ev.target, function(b){ gImgB64 = b; });
+  if (ev.target.id === 'd_img') readImg(ev.target, function(b){ dImgB64 = b; });
+});
+
+/* ---------- 分区：清空本区 / 同步云端 / 上传本区 ---------- */
+var SEC_FIELDS = {
+  upd: ['u_ver','u_url','u_notes','u_forced'],
+  not: ['n_text','n_btn','n_force'],
+  dis: ['d_msg','d_on','kill'],
+  isl: ['i_on','i_title','i_msg','i_interval','i_unit','i_kind'],
+  abt: ['g_text','g_img','g_force','d_text2','d_img','d_force']
+};
+var SEC_NAME = { upd:'更新页', not:'公告页', dis:'停用/报废', isl:'星空岛通知', abt:'加群/赞助' };
+
+function clearSec(sec){
+  if (sec === 'upd') { $('u_ver').value=''; $('u_url').value=''; $('u_notes').value=''; $('u_forced').checked=false; }
+  else if (sec === 'not') { $('n_text').value=''; $('n_btn').value=''; $('n_force').checked=false; }
+  else if (sec === 'dis') { $('d_msg').value=''; $('d_on').checked=false; $('kill').checked=false; }
+  else if (sec === 'isl') { $('i_on').checked=false; $('i_title').value=''; $('i_msg').value=''; $('i_interval').value=''; $('i_kind').value='info'; }
+  else if (sec === 'abt') { $('g_text').value=''; $('g_force').checked=false; $('d_text2').value=''; $('d_force').checked=false; gImgB64=''; dImgB64=''; }
+}
+
+async function syncSec(sec){
+  log('info','同步云端：读取 ' + SEC_NAME[sec] + ' 的线上内容…');
+  const g = await gh('GET', '/contents/remote.dat?ref=main&_t=' + Date.now(), null, $('tok').value.trim(), '读云端');
+  if (!g.ok || !g.json || !g.json.content) { log('err','同步失败：读不到云端（上面有原因）'); return; }
+  let c = null;
+  try { c = dec(atob(String(g.json.content).replace(/\s+/g,''))); }
+  catch(e){ log('err','同步失败：云端内容解码失败 ' + e.message); return; }
+  cfg = c;
+  if (sec === 'upd') {
+    $('u_ver').value = c.upd && c.upd.version || '';
+    $('u_url').value = c.upd && c.upd.url || '';
+    $('u_notes').value = (c.upd && c.upd.notes || []).join('\n');
+    $('u_forced').checked = !!(c.upd && c.upd.forced);
+  } else if (sec === 'not') {
+    $('n_text').value = c.notice && c.notice.text || '';
+    $('n_btn').value = (c.notice && c.notice.button) || '我知道了';
+    $('n_force').checked = !(c.notice && c.notice.forced === false);
+  } else if (sec === 'dis') {
+    $('d_on').checked = !!(c.disable && c.disable.on);
+    $('d_msg').value = c.disable && c.disable.msg || '';
+    $('kill').checked = !!c.kill;
+  } else if (sec === 'isl') {
+    var i = c.island || {};
+    $('i_on').checked = !!i.on;
+    $('i_title').value = i.title || '';
+    $('i_msg').value = i.msg || '';
+    $('i_interval').value = i.amount || 30;
+    $('i_unit').value = i.unit || 'sec';
+    $('i_kind').value = i.kind || 'info';
+  } else if (sec === 'abt') {
+    var a = c.about || {};
+    $('g_text').value = (a.group && a.group.text) || '';
+    $('g_force').checked = !!(a.group && a.group.forceOnBoot);
+    $('d_text2').value = (a.donate && a.donate.text) || '';
+    $('d_force').checked = !!(a.donate && a.donate.forceOnBoot);
+    gImgB64 = (a.group && a.group.img) || '';
+    dImgB64 = (a.donate && a.donate.img) || '';
+  }
+  log('ok','已把云端 ' + SEC_NAME[sec] + ' 的内容填进表单');
+}
+
+document.addEventListener('click', async function (ev) {
+  var b = ev.target.closest ? ev.target.closest('.fbar button') : null;
+  if (!b) return;
+  var act = b.getAttribute('data-act'), sec = b.getAttribute('data-sec');
+  if (!act || !sec) return;
+  if (act === 'clear') { clearSec(sec); log('warn','已清空 ' + SEC_NAME[sec] + ' 的输入（仅本地，未上传）'); }
+  else if (act === 'sync') { b.disabled = true; try { await syncSec(sec); } finally { b.disabled = false; } }
+  else if (act === 'upload') {
+    b.disabled = true;
+    log('info','点击：上传本区 —— ' + SEC_NAME[sec] + '（其它区不受影响）');
+    try {
+      if (sec === 'not') {
+        if (!$('n_text').value.trim()) { log('err','公告内容是空的'); return; }
+      }
+      if (sec === 'dis' && $('d_on').checked && !$('d_msg').value.trim()) { log('err','停用文案是空的'); return; }
+      var ok = await upload('sec-' + sec, '本区已上传，软件最多 55 秒内生效。', sec);
+      if (ok) {
+        log('ok','本区上传完成，表单已清空');
+        clearSec(sec);
+      }
+    } finally { b.disabled = false; }
+  }
+});
+
+
+/* ---------- 问题反馈：列表 / 预览 / 多选删除 / 接收 ---------- */
+(function feedbackPanel(){
+  var sel = {};           // 选中的文件名
+  var multi = false;      // 长按进入多选
+  var items = [];
+
+  function apiBase(){ return 'https://api.github.com/repos/' + $('repo').value.trim(); }
+  function tok(){ return $('tok').value.trim(); }
+
+  async function listFeedback(){
+    var out = $('fbList');
+    out.innerHTML = '<p class="mini">读取中…</p>';
+    log('info','读取 feedback/ 列表…');
+    var r = await gh('GET', '/contents/feedback?ref=main&_t=' + Date.now(), null, tok(), '读 feedback');
+    if (!r.ok) { out.innerHTML = '<p class="mini" style="color:#ff9b9b">读取失败（看上面日志）</p>'; return; }
+    items = (Array.isArray(r.json) ? r.json : []).filter(function(x){ return /\.json$/i.test(x.name); });
+    if (!items.length) { out.innerHTML = '<p class="mini">还没有人提交反馈。</p>'; log('warn','feedback/ 里没有 .json 文件'); return; }
+    log('ok','读到 ' + items.length + ' 条反馈');
+    sel = {}; multi = false;
+    out.innerHTML = items.map(function(it, i){
+      var nm = it.name.replace(/\.json$/i, '');
+      var parts = nm.split('_'); parts.pop();
+      var desc = parts.join('_') || nm;
+      return '<div class="fbitem" data-i="' + i + '" data-name="' + it.name + '">'
+        + '<input class="ck" type="checkbox" data-i="' + i + '" style="display:none">'
+        + '<div class="nm">' + desc + '</div>'
+        + '<div class="mt">' + it.name + ' · ' + Math.max(1, Math.round((it.size||0)/1024)) + ' KB</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(out.querySelectorAll('.fbitem'), function(el){
+      var i = +el.getAttribute('data-i');
+      // 长按 500ms → 进入多选
+      var t = 0;
+      el.addEventListener('pointerdown', function(){ t = setTimeout(function(){ multi = true; toggleSel(el, i); }, 500); });
+      el.addEventListener('pointerup', function(){ clearTimeout(t); });
+      el.addEventListener('pointerleave', function(){ clearTimeout(t); });
+      el.addEventListener('click', function(e){
+        if (e.target && e.target.classList.contains('ck')) { toggleSel(el, i); return; }
+        if (multi) { toggleSel(el, i); return; }
+        preview(items[i]);
+      });
+    });
+  }
+
+  function toggleSel(el, i){
+    var name = items[i].name;
+    if (sel[name]) delete sel[name]; else sel[name] = 1;
+    el.classList.toggle('sel', !!sel[name]);
+    var ck = el.querySelector('.ck');
+    if (ck) { ck.style.display = 'block'; ck.checked = !!sel[name]; }
+    log('info','已选 ' + Object.keys(sel).length + ' 条');
+  }
+
+  async function preview(it){
+    log('info','预览 ' + it.name);
+    var r = await gh('GET', '/contents/feedback/' + encodeURIComponent(it.name) + '?ref=main', null, tok(), '读反馈详情');
+    if (!r.ok || !r.json || !r.json.content) return;
+    var j;
+    try { j = JSON.parse(decodeURIComponent(escape(atob(String(r.json.content).replace(/\s+/g,''))))); }
+    catch(e){ log('err','反馈内容解析失败：' + e.message); return; }
+    var box = $('fbPreview');
+    box.style.display = 'block';
+    box.innerHTML = '<b>问题描述：</b>' + (j.desc || '(无)')
+      + '<br><b>联系方式：</b>' + (j.contact || '(未填)')
+      + '<br><b>时间：</b>' + (j.at ? new Date(j.at).toLocaleString() : '?')
+      + '<br><b>版本 / 机型：</b>' + (j.appVer || '?') + ' / ' + (j.device || '?') + ' Android ' + (j.android || '?')
+      + (j.shot ? ('<br><b>截图：</b><img src="data:image/jpeg;base64,' + j.shot.replace(/\s+/g,'') + '">') : '<br><b>截图：</b>无')
+      + (j.actions ? ('<br><b>最近操作：</b><pre>' + String(j.actions).slice(0,1500) + '</pre>') : '');
+    log('ok','预览已打开：' + (j.desc || it.name));
+  }
+
+  async function delSel(){
+    var names = Object.keys(sel);
+    if (!names.length) { log('warn','先长按选中要删的反馈'); return; }
+    log('info','准备删除 ' + names.length + ' 条反馈…');
+    for (var k = 0; k < names.length; k++){
+      var nm = names[k];
+      var g = await gh('GET', '/contents/feedback/' + encodeURIComponent(nm) + '?ref=main', null, tok(), '取 SHA ' + nm);
+      if (!g.ok || !g.json) continue;
+      var r = await gh('DELETE', '/contents/feedback/' + encodeURIComponent(nm),
+        { message: 'delete feedback ' + nm, sha: g.json.sha }, tok(), '删 ' + nm);
+      if (r.ok) log('ok','已删除 ' + nm); else log('err','删除失败 ' + nm);
+    }
+    await listFeedback();
+  }
+
+  async function getSel(){
+    var names = Object.keys(sel);
+    if (!names.length) { log('warn','先长按选中要接收的反馈'); return; }
+    log('info','接收 ' + names.length + ' 条反馈（下载到本地）…');
+    for (var k = 0; k < names.length; k++){
+      var nm = names[k];
+      var r = await gh('GET', '/contents/feedback/' + encodeURIComponent(nm) + '?ref=main', null, tok(), '接收 ' + nm);
+      if (!r.ok || !r.json || !r.json.content) continue;
+      try {
+        var txt = decodeURIComponent(escape(atob(String(r.json.content).replace(/\s+/g,''))));
+        var blob = new Blob([txt], {type:'application/json'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = nm;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        log('ok','已接收（下载）' + nm);
+      } catch(e){ log('err','接收失败：' + e.message); }
+    }
+  }
+
+  $('fbRefresh').onclick = listFeedback;
+  $('fbDelSel').onclick = delSel;
+  $('fbGetSel').onclick = getSel;
+})();
+
+/* 打开时自动填 Token/仓库（本机记住的），但不自动上传 */
+try {
+  const BUILTIN_TOK = '';
+  const t0 = localStorage.getItem('adm.tok') || BUILTIN_TOK;
+  if (t0 && !$('tok').value) $('tok').value = t0;
+  const r0 = localStorage.getItem('adm.repo') || '';
+  if (r0) $('repo').value = r0;
+  $('tok').addEventListener('change', function(){ try { localStorage.setItem('adm.tok', $('tok').value.trim()); } catch(e){} });
+  $('repo').addEventListener('change', function(){ try { localStorage.setItem('adm.repo', $('repo').value.trim()); } catch(e){} });
+} catch (e) {}
+log('info','管理台已就绪。先点「测试连接」，再改内容上传。');
+setTimeout(function(){ try { if ($('tok').value.trim()) { $('fbRefresh').click(); } } catch(e){} }, 800);
+</script></body></html>
