@@ -846,6 +846,7 @@ document.addEventListener('click', async function (ev) {
       + '<br><b>时间：</b>' + (j.at ? new Date(j.at).toLocaleString() : '?')
       + '<br><b>版本 / 机型：</b>' + (j.appVer || '?') + ' / ' + (j.device || '?') + ' Android ' + (j.android || '?')
       + (j.shot ? ('<br><b>截图：</b><img src="data:image/jpeg;base64,' + j.shot.replace(/\s+/g,'') + '">') : '<br><b>截图：</b>无')
+      + (j.log ? ('<br><b>运行日志（'+String(j.log).split('\n').length+' 行）：</b><pre style="max-height:340px;overflow:auto;background:rgba(0,0,0,.32);padding:8px;border-radius:8px">' + j.log.replace(/</g,'&lt;') + '</pre>') : '<br><b>运行日志：</b>无')
       + (j.actions ? ('<br><b>最近操作：</b><pre>' + String(j.actions).slice(0,1500) + '</pre>') : '');
     log('ok','预览已打开：' + (j.desc || it.name));
   }
