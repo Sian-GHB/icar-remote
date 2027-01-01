@@ -1,17 +1,14 @@
 # icar-remote
 
-iCar Remote 的远程配置仓库：版本更新 / 公告 / 软件停用。
+iCar Remote 的远程配置仓库（公开）：只放客户端要读的东西，不含任何密钥。
 
-- `remote.dat`：加密后的远程配置（客户端用内置密钥解）。
-## 管理台地址（任选一个，打开就能用）
+- `remote.dat`：加密 + 签名的远程配置（XOR 后再 base64；带 RSA-2048 签名 `sig`）。
+- `update.json`：同一份配置的明文副本，方便人看（客户端不读）。
+- `admin.html` / `index.html`：管理台（无私钥版本，只能看和同步，不能签发配置）。
+- `feedback/`：已停用，用户反馈改存私有仓库 `Sian-GHB/icar-feedback`。
 
-- https://sian-ghb.github.io/icar-remote/  ← 根路径直接进管理台
-- https://sian-ghb.github.io/icar-remote/admin.html
-- https://github.com/Sian-GHB/icar-remote/blob/main/admin.html （点了会跳 GitHub 的查看页）
+## 为什么改不了
 
-管理台分三块：更新页 / 公告页 / 软件停用与报废。填 GitHub Token 后点「加密并写回仓库」，客户端下次联网自动拉取。
-- `update.json`：明文备份（仅供人看，客户端读 remote.dat）。
-
-客户端读取地址（已内置）：
-`https://cdn.jsdelivr.net/gh/Sian-GHB/icar-remote@main/remote.dat`
-备用：`https://fastly.jsdelivr.net/gh/Sian-GHB/icar-remote@main/remote.dat`
+管理台签发配置需要 RSA 私钥（只在本地管理台 APK 里）。客户端和本仓只有公钥，
+任何改动都会导致签名验不过，客户端直接丢弃该配置并换下一个源。
+私钥泄露也拿不到写权限——仓库写权限只在你本人手上。
