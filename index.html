@@ -876,11 +876,32 @@ document.addEventListener('click', async function (ev) {
       if (!r.ok || !r.json || !r.json.content) continue;
       try {
         var txt = decodeURIComponent(escape(atob(String(r.json.content).replace(/\s+/g,''))));
-        // 优先走原生桥，直接落到 /storage/emulated/0/Download/DSH-Go/
-        if (window.AdminApp && window.AdminApp.saveFile) {
-          var res = String(window.AdminApp.saveFile(nm, txt) || '');
+        var j = {};
+        try { j = JSON.parse(txt); } catch (e0) { j = {}; }
+        // 子文件夹名＝编号：文件名去掉末尾 _时间戳.json
+        var id = nm.replace(/\.json$/i, '');
+        var mt = id.match(/^(.*)_(\d{10,})$/);
+        if (mt) id = mt[1] + '_' + mt[2];
+        id = id.replace(/[\\/:*?"<>|]+/g, '_') || ('feedback_' + Date.now());
+        // 描述.txt：文字描述 + 联系方式 + 时间/版本等
+        var descText = '问题描述：' + (j.desc || '（无）') + '\n'
+          + '联系方式：' + (j.contact || '（未填）') + '\n'
+          + '提交时间：' + (j.at ? new Date(j.at).toLocaleString() : '?') + '\n'
+          + '软件版本：' + (j.appVer || '?') + '\n'
+          + '机型/系统：' + (j.device || '?') + ' / Android ' + (j.android || '?') + '\n'
+          + '原始文件：' + nm + '\n';
+        var logText = j.log || j.actions || '（这份反馈里没有日志）';
+        // 图片数组：shots[] 优先，兼容老单张 shot
+        var imgs = [];
+        try {
+          if (j.shots && j.shots.length) imgs = j.shots;
+          else if (j.shot) imgs = [j.shot];
+        } catch (e1) { imgs = []; }
+
+        if (window.AdminApp && window.AdminApp.saveFeedback) {
+          var res = String(window.AdminApp.saveFeedback(id, descText, logText, JSON.stringify(imgs)) || '');
           if (res.indexOf('OK:') === 0) {
-            log('ok','已存到 ' + res.slice(3));
+            log('ok','已接收：' + res.slice(3) + '（描述.txt + 日志.txt + 图片 ' + imgs.length + ' 张）');
             continue;
           }
           log('warn','原生保存失败：' + res.replace(/^ERR:/,'') + '，改用浏览器下载');
@@ -891,7 +912,7 @@ document.addEventListener('click', async function (ev) {
         a.download = nm;
         document.body.appendChild(a); a.click();
         setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-        log('ok','已接收（浏览器下载）' + nm + ' → 下载目录（DSH-Go 由浏览器决定不了）');
+        log('ok','已接收（浏览器下载）' + nm);
       } catch(e){ log('err','接收失败：' + e.message); }
     }
   }
