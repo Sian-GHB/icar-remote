@@ -392,7 +392,7 @@ function dec(fileB64, mustVerify){
 function errCn(status, body){
   if (status === 401) return 'Token 无效或已过期（401）。去 GitHub 重新生成一个填进上面。';
   if (status === 403) return '没有权限或被限流（403）。检查 Token 的 repo 权限；若 message 含 rate limit 就是调用太频繁，等几分钟。';
-  if (status === 404) return '仓库或文件不存在（404）。检查仓库名是不是 Sian-GHB/icar-remote。';
+  if (status === 404) return '仓库或文件不存在（404）。检查仓库名对不对，私有仓还要确认 Token 有 contents 权限。';
   if (status === 409 || status === 422) return '云端文件被别处改过，SHA 对不上（409/422）。重新读取云端配置再试一次。';
   if (status >= 500) return 'GitHub 服务出错（'+status+'）。稍后再试。';
   return 'GitHub 返回 '+status+'：'+String(body||'').slice(0,160);
@@ -785,7 +785,8 @@ document.addEventListener('click', async function (ev) {
   var multi = false;      // 长按进入多选
   var items = [];
 
-  function apiBase(){ return 'https://api.github.com/repos/' + ($('fb_repo') && $('fb_repo').value.trim() || 'Sian-GHB/icar-feedback'); }
+  // gh() 会自己拼 https://api.github.com/repos/ ，这里只给 owner/repo
+  function apiBase(){ return ($('fb_repo') && $('fb_repo').value.trim() || 'Sian-GHB/icar-feedback'); }
   function tok(){ return $('tok').value.trim(); }
 
   async function listFeedback(){
