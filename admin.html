@@ -57,6 +57,151 @@
  .fbprev img{max-width:100%;border-radius:10px;margin-top:8px}
  .fbprev pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:#a9b8cd}
 </style></head><body>
+<script>
+/* iCar 配置签名（RSA-2048 PKCS#1 v1.5 + SHA-256）—— 客户端只带公钥，私钥只进管理台本地包 */
+(function () {
+  'use strict';
+  var CFG_PUB = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAus5vWWHLE0MrTBB6yNJtXWhz5baRG5jZjzr1QbNvTvZSCO+K3T7W97FOXDTKV8JABSBzZZFsEqV1OfNmO0pS7KDnrm6m6xg5q3dHt6DYUvH/eeXWNgDwdSwkyytPMjlhG6PtGv7Zt4ZFh4b+S7LeGXvNtuWWEYQT3mFHOJx8ZEAO9P/9/EaDDe2363zKFGgDaf33AthnhK5A3z+v5DOzLDL7UUSCFPUR/gdgZxH7PfoIRjgBL54VUXB1O93PrODFnBvbty7ZGQqcg4qHuBwK7xbm/t+1tmNV1r1+Rl/qvhjXNtJTUkMMxG4k3SOJz/fcYlkJopXJa/1n8kJKyOJ/twIDAQAB';
+  var CFG_PRIV = '';
+
+  function sha256(bytes) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var l = bytes.length, padLen = ((l + 1 + 8 + 63) & ~63);
+    var m = new Uint8Array(padLen); m.set(bytes); m[l] = 0x80;
+    var bits = l * 8;
+    m[padLen-4] = (bits >>> 24) & 255; m[padLen-3] = (bits >>> 16) & 255;
+    m[padLen-2] = (bits >>> 8) & 255; m[padLen-1] = bits & 255;
+    function rr(x,n){ return (x >>> n) | (x << (32-n)); }
+    var w = new Array(64);
+    for (var i=0;i<padLen;i+=64){
+      for (var t=0;t<16;t++) w[t] = (m[i+t*4]<<24)|(m[i+t*4+1]<<16)|(m[i+t*4+2]<<8)|m[i+t*4+3];
+      for (var t2=16;t2<64;t2++){
+        var s0 = rr(w[t2-15],7)^rr(w[t2-15],18)^(w[t2-15]>>>3);
+        var s1 = rr(w[t2-2],17)^rr(w[t2-2],19)^(w[t2-2]>>>10);
+        w[t2] = (w[t2-16] + s0 + w[t2-7] + s1)|0;
+      }
+      var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for (var t3=0;t3<64;t3++){
+        var S1 = rr(e,6)^rr(e,11)^rr(e,25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[t3] + w[t3])|0;
+        var S0 = rr(a,2)^rr(a,13)^rr(a,22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1 + ((S0 + maj)|0))|0;
+      }
+      H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+    }
+    var out = new Uint8Array(32);
+    for (var k=0;k<8;k++){ out[k*4]=H[k]>>>24; out[k*4+1]=(H[k]>>>16)&255; out[k*4+2]=(H[k]>>>8)&255; out[k*4+3]=H[k]&255; }
+    return out;
+  }
+  function utf8b(str){
+    var s = unescape(encodeURIComponent(str)), u = new Uint8Array(s.length);
+    for (var i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
+    return u;
+  }
+  function toBigFromHex(h){ return BigInt('0x'+h); }
+  function bytesToHex(u, start, len){
+    var hex='';
+    for (var i=0;i<len;i++) hex += ('0'+((u[start+i])&255).toString(16)).slice(-2);
+    return hex;
+  }
+  function b64ToBig(b64){
+    var bin = atob(String(b64||'').replace(/\s+/g,'')), hex='';
+    for (var i=0;i<bin.length;i++) hex += ('0'+bin.charCodeAt(i).toString(16)).slice(-2);
+    return BigInt('0x'+(hex||'0'));
+  }
+  function bigToB64(big){
+    var hex = big.toString(16); if (hex.length % 2) hex = '0'+hex;
+    var bin='';
+    for (var i=0;i<hex.length;i+=2) bin += String.fromCharCode(parseInt(hex.substr(i,2),16));
+    return btoa(bin);
+  }
+  function modPow(base, exp, mod){
+    var r = BigInt(1); base = base % mod;
+    while (exp > BigInt(0)) {
+      if (exp & BigInt(1)) r = (r * base) % mod;
+      exp >>= BigInt(1); base = (base * base) % mod;
+    }
+    return r;
+  }
+  function readTLV(b, pos){
+    var t=b[pos], l=b[pos+1], off=2;
+    if (l & 0x80){ var n=l&0x7f; l=0; for (var k=0;k<n;k++) l=(l<<8)|b[pos+2+k]; off=2+n; }
+    return {t:t, start:pos+off, len:l, end:pos+off+l};
+  }
+  function parsePub(b64spki){
+    var bin=atob(String(b64spki||'').replace(/\s+/g,'')), b=[];
+    for (var i=0;i<bin.length;i++) b.push(bin.charCodeAt(i));
+    var seq=readTLV(b,0), alg=readTLV(b,seq.start), bit=readTLV(b,alg.end);
+    var inner=readTLV(b,bit.start+1), nT=readTLV(b,inner.start), eT=readTLV(b,nT.end);
+    return { n: toBigFromHex(bytesToHex(b,nT.start,nT.len)), e: toBigFromHex(bytesToHex(b,eT.start,eT.len)) };
+  }
+  function parsePriv(b64pkcs8){
+    var bin=atob(String(b64pkcs8||'').replace(/\s+/g,'')), b=[];
+    for (var i=0;i<bin.length;i++) b.push(bin.charCodeAt(i));
+    var seq=readTLV(b,0), ver=readTLV(b,seq.start), alg=readTLV(b,ver.end), oct=readTLV(b,alg.end);
+    var inner=readTLV(b,oct.start), ver2=readTLV(b,inner.start), nT=readTLV(b,ver2.end);
+    var eT=readTLV(b,nT.end), dT=readTLV(b,eT.end);
+    return { n: toBigFromHex(bytesToHex(b,nT.start,nT.len)), d: toBigFromHex(bytesToHex(b,dT.start,dT.len)) };
+  }
+  function canon(o){
+    if (o === null || typeof o !== 'object') return JSON.stringify(o);
+    if (Array.isArray(o)) return '[' + o.map(canon).join(',') + ']';
+    var ks = Object.keys(o).filter(function(k){ return k !== 'sig' && o[k] !== undefined; }).sort();
+    var parts = [];
+    for (var i=0;i<ks.length;i++) parts.push(JSON.stringify(ks[i]) + ':' + canon(o[ks[i]]));
+    return '{' + parts.join(',') + '}';
+  }
+  function emFor(nBytes, digest){
+    var DI=[0x30,0x31,0x30,0x0d,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x01,0x05,0x00,0x04,0x20];
+    var psLen = nBytes - 3 - 19 - 32;
+    var em = new Uint8Array(nBytes); em[0]=0; em[1]=1;
+    for (var i=0;i<psLen;i++) em[2+i]=0xff;
+    em[2+psLen]=0;
+    for (var j=0;j<19;j++) em[3+psLen+j]=DI[j];
+    for (var m=0;m<32;m++) em[3+psLen+19+m]=digest[m];
+    return em;
+  }
+  function hexToBig(hex){ return BigInt('0x'+hex); }
+  function bigFromBytes(u){
+    return hexToBig(bytesToHex(u,0,u.length));
+  }
+  var API = {
+    canon: canon,
+    pub: CFG_PUB,
+    hasPriv: !!CFG_PRIV,
+    verifyObject: function (obj, sig) {
+      try {
+        if (!obj || typeof obj !== 'object' || typeof sig !== 'string' || !sig) return false;
+        var key = parsePub(CFG_PUB);
+        var nBytes = (key.n.toString(16).length + 1) >> 1;
+        var em = emFor(nBytes, sha256(utf8b(canon(obj))));
+        return bigFromBytes(em) === modPow(b64ToBig(sig), key.e, key.n);
+      } catch (e) { return false; }
+    },
+    signObject: function (obj) {
+      if (!CFG_PRIV) throw new Error('no private key in this build');
+      var key = parsePriv(CFG_PRIV);
+      var nBytes = (key.n.toString(16).length + 1) >> 1;
+      var em = emFor(nBytes, sha256(utf8b(canon(obj))));
+      return bigToB64(modPow(bigFromBytes(em), key.d, key.n));
+    }
+  };
+  if (typeof window !== 'undefined') window.__cfgSig = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})();
+
+</script>
 <div class="logbar" id="logbar">
   <h3><span>操作日志（最新在下）</span>
     <span class="tools"><button class="ghost small" id="clrLog">清空</button><button class="ghost small" id="copyLog">复制</button></span>
@@ -68,7 +213,8 @@
 
 <div class="card">
   <h2>0. 连接 GitHub</h2>
-  <label>仓库</label><input id="repo" value="Sian-GHB/icar-remote">
+  <label>配置仓库（公开）</label><input id="repo" value="Sian-GHB/icar-remote">
+  <label>反馈仓库（私有，建议就一个）</label><input id="fb_repo" value="Sian-GHB/icar-feedback">
   <label>Token（访问令牌，已预填）</label><input id="tok" type="password" placeholder="ghp_... 本机已填，一般不用改">
   <div class="row" style="margin-top:10px">
     <button class="ghost small" id="testBtn">测试连接</button>
@@ -226,7 +372,7 @@ function enc(obj){
   let bin=''; for (const b of out) bin += String.fromCharCode(b);
   return btoa(bin);
 }
-function dec(fileB64){
+function dec(fileB64, mustVerify){
   // fileB64 = remote.dat 文件内容（base64 of XOR bytes）；GitHub API 还会把它再包一层 base64
   const bin = atob(String(fileB64||'').replace(/\s+/g,''));
   const bytes = new Uint8Array(bin.length);
@@ -234,7 +380,12 @@ function dec(fileB64){
   const kb = new TextEncoder().encode(KEY);
   const out = new Uint8Array(bytes.length);
   for (let i=0;i<bytes.length;i++) out[i]=bytes[i]^kb[i%kb.length];
-  return JSON.parse(new TextDecoder().decode(out));
+  const c = JSON.parse(new TextDecoder().decode(out));
+  if (mustVerify) {
+    if (!window.__cfgSig) throw new Error('缺少验签脚本');
+    if (!c || !c.sig || !window.__cfgSig.verifyObject(c, c.sig)) throw new Error('云端配置签名无效（不是用这把私钥签的）');
+  }
+  return c;
 }
 
 /* ---------- GitHub API 调用（每次都返回中文说明） ---------- */
@@ -246,8 +397,9 @@ function errCn(status, body){
   if (status >= 500) return 'GitHub 服务出错（'+status+'）。稍后再试。';
   return 'GitHub 返回 '+status+'：'+String(body||'').slice(0,160);
 }
-async function gh(method, path, bodyObj, tok, label){
-  const url = 'https://api.github.com/repos/' + $('repo').value.trim() + path;
+async function gh(method, path, bodyObj, tok, label, repoOverride){
+  const rp = repoOverride || $('repo').value.trim();
+  const url = 'https://api.github.com/repos/' + rp + path;
   log('info', (label||'请求') + ' → ' + (method||'GET') + ' ' + path);
   let r;
   try {
@@ -297,6 +449,7 @@ function collect(){
     kind: $('i_kind').value
   };
   cfg.about = cfg.about || {};
+  cfg.fb = { repo: ($('fb_repo').value.trim() || 'Sian-GHB/icar-feedback') };   // 只放仓库名，令牌绝不进公开配置
   cfg.about.group = { text: $('g_text').value.trim(), img: gImgB64, forceOnBoot: $('g_force').checked, id: (cfg.about.group && cfg.about.group.id) || Date.now() };
   cfg.about.donate = { text: $('d_text2').value.trim(), img: dImgB64, forceOnBoot: $('d_force').checked, id: (cfg.about.donate && cfg.about.donate.id) || Date.now() };
   return cfg;
@@ -313,6 +466,7 @@ function fill(c){
   $('d_on').checked = !!(c.disable && c.disable.on);
   $('d_msg').value = c.disable && c.disable.msg || '';
   $('kill').checked = !!c.kill;
+  if (c.fb && c.fb.repo && $('fb_repo')) $('fb_repo').value = c.fb.repo;
   if (c.island) {
     $('i_on').checked = !!c.island.on;
     $('i_title').value = c.island.title || '通知';
@@ -348,9 +502,15 @@ async function upload(reason, extraLog, sec){
   var touchesUpd = (sec === 'upd') || (reason === 'push_update') || (reason === 'toggle-u_forced') || (!sec && reason === 'save');
   if (touchesUpd) c.upd.id = Date.now();
 
-  log('info','本地加密中（XOR + base64）…');
+  log('info','本地签名 + 加密中（RSA → XOR → base64）…');
   let encStr;
-  try { encStr = enc(c); } catch(e){ log('err','本地加密失败：'+e.message); return false; }
+  try {
+    if (!window.__cfgSig || !window.__cfgSig.hasPriv) throw new Error('本页面没有私钥，无法签名（请用本地管理台 APK）');
+    delete c.sig;
+    c.sig = window.__cfgSig.signObject(c);
+    if (!window.__cfgSig.verifyObject(c, c.sig)) throw new Error('自验签失败');
+    encStr = enc(c);
+  } catch(e){ log('err','本地签名/加密失败：'+e.message); return false; }
   log('ok','本地加密完成，密文 '+encStr.length+' 字符');
 
   // 读现有 SHA
@@ -391,6 +551,7 @@ async function upload(reason, extraLog, sec){
   cmp('停用开关', c.disable.on, back.disable && back.disable.on);
   cmp('停用文案', c.disable.msg, back.disable && back.disable.msg);
   cmp('远程报废', c.kill, back.kill);
+  cmp('反馈仓库', c.fb.repo, back.fb && back.fb.repo);
   cmp('星空岛通知开关', c.island.on, back.island && back.island.on);
   cmp('星空岛通知内容', c.island.msg, back.island && back.island.msg);
   cmp('星空岛间隔', c.island.amount + c.island.unit, (back.island && back.island.amount) + (back.island && back.island.unit));
@@ -446,7 +607,7 @@ $('loadBtn').onclick = async () => {
   if (!g.ok || !g.json || !g.json.content) { log('err','读取失败，表单保持原样'); return; }
   try {
     const fileText = atob(String(g.json.content||'').replace(/\s+/g,''));
-    const c = dec(fileText);
+    const c = dec(fileText, true);
     fill(c);
     log('ok','读取并解码成功：版本 '+c.upd.version+'，强制='+(c.upd.forced?'是':'否')+'，停用='+(c.disable.on?'是':'否')+'，报废='+(c.kill?'是':'否'));
     log('info','已填入下面表单；要改就直接改，再点上传按钮');
@@ -557,7 +718,7 @@ async function syncSec(sec){
   const g = await gh('GET', '/contents/remote.dat?ref=main&_t=' + Date.now(), null, $('tok').value.trim(), '读云端');
   if (!g.ok || !g.json || !g.json.content) { log('err','同步失败：读不到云端（上面有原因）'); return; }
   let c = null;
-  try { c = dec(atob(String(g.json.content).replace(/\s+/g,''))); }
+  try { c = dec(atob(String(g.json.content).replace(/\s+/g,'')), true); }
   catch(e){ log('err','同步失败：云端内容解码失败 ' + e.message); return; }
   cfg = c;
   if (sec === 'upd') {
@@ -624,14 +785,14 @@ document.addEventListener('click', async function (ev) {
   var multi = false;      // 长按进入多选
   var items = [];
 
-  function apiBase(){ return 'https://api.github.com/repos/' + $('repo').value.trim(); }
+  function apiBase(){ return 'https://api.github.com/repos/' + ($('fb_repo') && $('fb_repo').value.trim() || 'Sian-GHB/icar-feedback'); }
   function tok(){ return $('tok').value.trim(); }
 
   async function listFeedback(){
     var out = $('fbList');
     out.innerHTML = '<p class="mini">读取中…</p>';
     log('info','读取 feedback/ 列表…');
-    var r = await gh('GET', '/contents/feedback?ref=main&_t=' + Date.now(), null, tok(), '读 feedback');
+    var r = await gh('GET', '/contents/feedback?ref=main&_t=' + Date.now(), null, tok(), '读 feedback', apiBase());
     if (!r.ok) { out.innerHTML = '<p class="mini" style="color:#ff9b9b">读取失败（看上面日志）</p>'; return; }
     items = (Array.isArray(r.json) ? r.json : []).filter(function(x){ return /\.json$/i.test(x.name); });
     if (!items.length) { out.innerHTML = '<p class="mini">还没有人提交反馈。</p>'; log('warn','feedback/ 里没有 .json 文件'); return; }
@@ -672,7 +833,7 @@ document.addEventListener('click', async function (ev) {
 
   async function preview(it){
     log('info','预览 ' + it.name);
-    var r = await gh('GET', '/contents/feedback/' + encodeURIComponent(it.name) + '?ref=main', null, tok(), '读反馈详情');
+    var r = await gh('GET', '/contents/feedback/' + encodeURIComponent(it.name) + '?ref=main', null, tok(), '读反馈详情', apiBase());
     if (!r.ok || !r.json || !r.json.content) return;
     var j;
     try { j = JSON.parse(decodeURIComponent(escape(atob(String(r.json.content).replace(/\s+/g,''))))); }
@@ -694,10 +855,10 @@ document.addEventListener('click', async function (ev) {
     log('info','准备删除 ' + names.length + ' 条反馈…');
     for (var k = 0; k < names.length; k++){
       var nm = names[k];
-      var g = await gh('GET', '/contents/feedback/' + encodeURIComponent(nm) + '?ref=main', null, tok(), '取 SHA ' + nm);
+      var g = await gh('GET', '/contents/feedback/' + encodeURIComponent(nm) + '?ref=main', null, tok(), '取 SHA ' + nm, apiBase());
       if (!g.ok || !g.json) continue;
       var r = await gh('DELETE', '/contents/feedback/' + encodeURIComponent(nm),
-        { message: 'delete feedback ' + nm, sha: g.json.sha }, tok(), '删 ' + nm);
+        { message: 'delete feedback ' + nm, sha: g.json.sha }, tok(), '删 ' + nm, apiBase());
       if (r.ok) log('ok','已删除 ' + nm); else log('err','删除失败 ' + nm);
     }
     await listFeedback();
@@ -709,7 +870,7 @@ document.addEventListener('click', async function (ev) {
     log('info','接收 ' + names.length + ' 条反馈（下载到本地）…');
     for (var k = 0; k < names.length; k++){
       var nm = names[k];
-      var r = await gh('GET', '/contents/feedback/' + encodeURIComponent(nm) + '?ref=main', null, tok(), '接收 ' + nm);
+      var r = await gh('GET', '/contents/feedback/' + encodeURIComponent(nm) + '?ref=main', null, tok(), '接收 ' + nm, apiBase());
       if (!r.ok || !r.json || !r.json.content) continue;
       try {
         var txt = decodeURIComponent(escape(atob(String(r.json.content).replace(/\s+/g,''))));
