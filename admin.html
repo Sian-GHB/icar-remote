@@ -682,7 +682,7 @@ function syncCloudVer(){
     { n: 5, name: '异常', txt: '发现篡改迹象' },
     { n: 6, name: '紧急', txt: '立即处置' }
   ];
-  var curLv = -1;
+  var curLv = -1, prevLv = -1;
   function setState(lv, desc){
     if (typeof lv === 'string') lv = (lv === 'ok' ? 0 : lv === 'warn' ? 3 : 6);
     lv = Math.max(0, Math.min(6, parseInt(lv, 10) || 0));
@@ -691,7 +691,9 @@ function syncCloudVer(){
     if (chip) chip.setAttribute('data-lv', String(lv));
     var t = $('monTxt'); if (t) t.textContent = desc || LV[lv].txt;
     var n = $('monLv'); if (n) n.textContent = 'L' + lv;
-    try { if (window.__chipWake) window.__chipWake(); } catch (eW) {}
+    // 只有「等级真的变了」才算新状态，才把悬浮块叫出来（否则每轮巡检都唤醒，永远淡不下去）
+    try { if (lv !== prevLv && window.__chipWake) window.__chipWake(); } catch (eW) {}
+    prevLv = lv;
     paint();
   }
 
@@ -885,7 +887,6 @@ function syncCloudVer(){
           try { row.scrollIntoView({block: 'center'}); } catch (e) {}
         }
         await openFile(af, row);
-        try { if (si) si(); } catch (e) {}
       }
     };
     window.__repoSheetClose = function(){ sheet.classList.remove('show'); };
