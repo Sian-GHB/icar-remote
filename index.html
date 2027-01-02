@@ -56,6 +56,8 @@
  .fbprev{margin-top:10px;border:1px dashed rgba(255,255,255,.22);border-radius:12px;padding:10px;font-size:12.5px}
  .fbprev img{max-width:100%;border-radius:10px;margin-top:8px}
  .fbprev pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:#a9b8cd}
+ .fbimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:6px}
+ .fbimgs img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;margin:0;border:1px solid rgba(255,255,255,.18);display:block}
 </style></head><body>
 <script>
 /* iCar 配置签名（RSA-2048 PKCS#1 v1.5 + SHA-256）—— 客户端只带公钥，私钥只进管理台本地包 */
@@ -886,9 +888,17 @@ document.addEventListener('click', async function (ev) {
       + '<br><b>联系方式：</b>' + (j.contact || '(未填)')
       + '<br><b>时间：</b>' + (j.at ? new Date(j.at).toLocaleString() : '?')
       + '<br><b>版本 / 机型：</b>' + (j.appVer || '?') + ' / ' + (j.device || '?') + ' Android ' + (j.android || '?')
-      + (j.shot ? ('<br><b>截图：</b><img src="data:image/jpeg;base64,' + j.shot.replace(/\s+/g,'') + '">') : '<br><b>截图：</b>无')
       + (j.log ? ('<br><b>运行日志（'+String(j.log).split('\n').length+' 行）：</b><pre style="max-height:340px;overflow:auto;background:rgba(0,0,0,.32);padding:8px;border-radius:8px">' + String(j.log).replace(/</g,'&lt;') + '</pre>') : '<br><b>运行日志：</b>无')
-      + (j.shots && j.shots.length ? ('<br><b>截图 '+j.shots.length+' 张：</b>' + j.shots.map(function(b){ return '<img src="data:image/jpeg;base64,' + String(b||'').replace(/\s+/g,'') + '">'; }).join('')) : '')
+      + (function(){
+          // 截图集中放最后：shots[] 优先，老反馈只有 shot 也当一张，保证一张都不丢
+          var all = [];
+          try { if (j.shots && j.shots.length) all = j.shots.slice(0); else if (j.shot) all = [j.shot]; } catch (e) {}
+          all = all.filter(function(x){ return !!x; });
+          if (!all.length) return '<br><b>截图：</b>无';
+          return '<br><b>截图（'+all.length+' 张）：</b><div class="fbimgs">'
+            + all.map(function(b){ return '<img src="data:image/jpeg;base64,' + String(b).replace(/\s+/g,'') + '">'; }).join('')
+            + '</div>';
+        })()
       + (j.actions ? ('<br><b>最近操作：</b><pre>' + String(j.actions).slice(0,1500) + '</pre>') : '');
     log('ok','预览已打开：' + (j.desc || it.name));
   }
