@@ -56,13 +56,6 @@
  .logbar h3{margin:0 0 6px;font-size:12.5px;color:#9fb0cc;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
  .logbar .log{max-height:26vh;margin-top:0}
  .logbar .tools{margin:0}
- .topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;justify-content:space-between;gap:10px;
-   margin:0 0 10px;padding:9px 12px;border-radius:14px;background:rgba(8,12,22,.95);backdrop-filter:blur(10px);
-   border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 26px rgba(0,0,0,.45)}
- .tb-left{display:flex;flex-direction:column;gap:2px;min-width:0}
- .tb-title{font-size:14px;font-weight:700;color:#eef3ff}
- .tb-ver{font-size:11px;color:#8fa2bd;font-family:ui-monospace,Menlo,monospace}
- .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
  .monchip{position:fixed;left:10px;top:10px;z-index:190;display:inline-flex;flex-direction:column;align-items:center;gap:3px;
    padding:7px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.22);
    background:rgba(10,14,26,.92);backdrop-filter:blur(14px) saturate(160%);
@@ -342,14 +335,8 @@
   </h3>
   <div class="log" id="log"></div>
 </div>
-<div id="topBar" class="topbar">
-  <div class="tb-left">
-    <div class="tb-title">iCar Remote 管理台</div>
-    <div class="tb-ver" id="tbVer">版本 —</div>
-  </div>
-</div>
-<!-- 悬浮监控块：必须挂在 body 顶层（不能放进带 backdrop-filter 的 topbar 里，
-     否则 fixed 的定位基准会变成 topbar，拖动就跳位/隔空移动） -->
+<!-- 悬浮监控块：必须挂在 body 顶层（不能放进带 backdrop-filter 的容器里，
+     否则 fixed 的定位基准会变成该容器，拖动就跳位/隔空移动） -->
 <button id="monChip" class="monchip" type="button" data-lv="0">
   <span class="mline"><i id="monDot" class="monled"></i><span class="monlv" id="monLv">L0</span></span>
   <span class="montxt" id="monTxt">巡守中</span>
@@ -386,6 +373,7 @@
     <button class="ghost small" id="loadBtn">读取云端配置</button>
   </div>
   <div class="state" id="connState">未检查。点「测试连接」看看 Token 和仓库通不通。</div>
+  <p class="tip" id="tbVer">版本 —</p>
 </div>
 
 <div class="card">
