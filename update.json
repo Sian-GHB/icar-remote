@@ -20,12 +20,12 @@
   },
   "kill": false,
   "island": {
-    "on": true,
+    "on": false,
     "title": "通知",
-    "msg": "例行维护",
-    "amount": 1,
+    "msg": "",
+    "amount": 30,
     "unit": "sec",
-    "kind": "err"
+    "kind": "info"
   },
   "about": {
     "group": {
@@ -44,5 +44,5 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "b8caIxYW5dkkKUn5Uebf3363KeNmqaAFub+Up6zjKPWFdZUTPZSv1EYvqh8v0gHM5REXjItY6nhr1wfA2fpAO38KJbDE2mYHuIQtgS34q6+G1PLA3ci9E/PFK/pVXVEy2sOpFk2G2k1R5FH+FbBiLgBRdxI+EM1PladghDe693ohfw3bDsVzNEsM2EHdtQA878wpHBGSvkWlvEfLcKkyH8gEKnsTj0nr5NJIQ4g3tTT59pYwfHUtb+HBEcJgUgRM65G4qsBSU0YfzsXDuco60sORUt9hBQKHl37QuSoueFnMRMXmiBKggW85NKgiuF5I8KULGdYJ4pvTiY8RDezI3w=="
+  "sig": "sMt0uUfHhK4Q7fSSw6HgRnZIH9u7fxRiQJJ6UUiORIxSYpGSFpVF6GUPJernnjmJYuxBYHGvYEtKBUEsMyab+xzcZcFBeCSzgqDK2IOz9O3ZKnsIhCIItxYx+T/x+apsGMEAPmCPa2Rey0N+W8NQRBLEz+58ckVwqG3ndTvFw0SWWqefCbk1lGHvFXJe6Dkogd8BbQs+I12/gFBh5lPi/WpjuMnuwdQtEjsWfmNV70loLbTqPN+IKE9ynKRdkZDPeN6IOB/VLXwqoU0ca5hHZDubUuQPGGWkSAOGNGkMy4qzZOlj8FmTPp8JnMuUuc0563IL5zXPaj6HeYzLERxmeg=="
 }
