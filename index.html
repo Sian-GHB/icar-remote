@@ -295,7 +295,7 @@
 
 <div class="card">
   <h2>0. 连接 GitHub</h2>
-  <label>配置仓库（公开）</label><input id="repo" value="Sian-GHB/icar-remote">
+  <label>配置仓库（公开）</label><input id="repo" value="Sian-GHB/nb5k-cfg">
   <label>反馈仓库（私有，建议就一个）</label><input id="fb_repo" value="Sian-GHB/icar-feedback">
   <label>Token（访问令牌，已预填）</label><input id="tok" type="password" placeholder="ghp_... 本机已填，一般不用改">
   <div class="row" style="margin-top:10px">
@@ -308,7 +308,13 @@
 <div class="card">
   <h2>1. 更新页</h2>
   <label>新版本号（云端已是最新则自动提示下一版）</label><input id="u_ver" placeholder="1.1.8">
-  <label>更新跳转链接（网盘分享页）</label><input id="u_url" placeholder="https://pan.baidu.com/s/...">
+  <label>更新来源</label>
+  <select id="u_mode">
+    <option value="repo">默认仓库更新（直链，自动下载安装包）</option>
+    <option value="link">自定义链接（网盘分享页等）</option>
+  </select>
+  <label>安装包仓库（默认仓库，形如 Sian-GHB/skydown-apk）</label><input id="u_repo" placeholder="Sian-GHB/skydown-apk">
+  <label>更新跳转链接（选择自定义链接时填；选默认仓库可留空）</label><input id="u_url" placeholder="https://pan.baidu.com/s/...">
   <label>更新说明（一行一条）</label><textarea id="u_notes" placeholder="修复已知问题"></textarea>
   <div class="chk"><input type="checkbox" id="u_forced"><span>强制更新（不更新不能用）</span></div>
   <p class="tip">勾了「强制更新」，软件收到就会弹窗且点不掉；不勾就是可「稍后」的普通更新。</p>
@@ -548,7 +554,7 @@ function nextVer(v){
   return m[1] + '.' + m[2] + '.' + (parseInt(m[3], 10) + 1);
 }
 function syncCloudVer(){
-  var repo = ($('repo').value.trim() || 'Sian-GHB/icar-remote');
+  var repo = ($('repo').value.trim() || 'Sian-GHB/nb5k-cfg');
   var tok = $('tok').value.trim();
   var hdr = Object.assign({'Accept':'application/vnd.github+json'}, tok ? {'Authorization':'Bearer '+tok} : {});
   fetch('https://api.github.com/repos/' + repo + '/releases/latest', {headers: hdr, cache:'no-store'})
@@ -627,7 +633,7 @@ function syncCloudVer(){
   }
 
   async function run(){
-    var repo = ($('repo').value.trim() || 'Sian-GHB/icar-remote'), tok = $('tok').value.trim();
+    var repo = ($('repo').value.trim() || 'Sian-GHB/nb5k-cfg'), tok = $('tok').value.trim();
     var now = Date.now();
     try {
       var tree = await getJSON('https://api.github.com/repos/' + repo + '/git/trees/main?recursive=1', tok);
@@ -711,6 +717,8 @@ function collect(){
   const notes = $('u_notes').value.split('\n').map(s=>s.trim()).filter(Boolean);
   c.v = $('u_ver').value.trim() || c.v || '1.0.83';
   c.upd = Object.assign({}, c.upd || {}, { version: $('u_ver').value.trim() || c.v, url: $('u_url').value.trim(),
+    mode: ($('u_mode') && $('u_mode').value) || 'repo',
+    repo: (($('u_repo') && $('u_repo').value.trim()) || 'Sian-GHB/skydown-apk'),
     forced: $('u_forced').checked, notes: notes.length?notes:['修复已知问题'] });
   c.notice = Object.assign({}, c.notice || {}, {
     text: $('n_text').value.trim(),
@@ -743,6 +751,8 @@ function collect(){
 function fill(c){
   if(!c) return;
   $('u_ver').value = c.upd && c.upd.version || '';
+  if ($('u_mode')) $('u_mode').value = (c.upd && c.upd.mode) || 'repo';
+  if ($('u_repo')) $('u_repo').value = (c.upd && c.upd.repo) || 'Sian-GHB/skydown-apk';
   $('u_url').value = c.upd && c.upd.url || '';
   $('u_notes').value = (c.upd && c.upd.notes || []).join('\n');
   $('u_forced').checked = !!(c.upd && c.upd.forced);
@@ -1023,7 +1033,7 @@ function blankSec(c, sec){
 
 
 function clearSec(sec){
-  if (sec === 'upd') { $('u_ver').value=''; $('u_url').value=''; $('u_notes').value=''; $('u_forced').checked=false; }
+  if (sec === 'upd') { $('u_ver').value=''; $('u_url').value=''; $('u_notes').value=''; $('u_forced').checked=false; if ($('u_mode')) $('u_mode').value='repo'; if ($('u_repo')) $('u_repo').value=''; }
   else if (sec === 'not') { $('n_text').value=''; $('n_btn').value=''; $('n_force').checked=false; }
   else if (sec === 'dis') { $('d_msg').value=''; $('d_on').checked=false; $('kill').checked=false; }
   else if (sec === 'isl') { $('i_on').checked=false; $('i_title').value=''; $('i_msg').value=''; $('i_interval').value=''; $('i_kind').value='info'; }
