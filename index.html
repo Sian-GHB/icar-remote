@@ -382,7 +382,8 @@
 <div class="card">
   <h2>1. 更新页</h2>
   <label class="switch" style="margin-top:2px"><input type="checkbox" id="u_on"><span class="sw-track"></span><span class="sw-txt">更新开关<span class="sw-sub">开＝控车端弹更新；关＝一律不弹（与版本号无关）</span></span></label>
-  <label>新版本号（附带说明，不决定弹不弹）</label><input id="u_ver" placeholder="2.0.0">
+  <label>新版本号（附带说明；不影响下载地址，下载用安装包仓最新 release）</label><input id="u_ver" placeholder="2.0.0">
+  <p class="tip" id="u_dlhint" style="margin:4px 0 6px">当前没有锁定直链（上传本区时会自动去安装包仓取最新 release）</p>
   <label>更新来源</label>
   <select id="u_mode">
     <option value="repo">默认仓库更新（直链，自动下载安装包）</option>
@@ -1143,6 +1144,8 @@ function fill(c){
   if ($('u_mode')) $('u_mode').value = (c.upd && c.upd.mode) || 'repo';
   if ($('u_repo')) $('u_repo').value = (c.upd && c.upd.repo) || 'Sian-GHB/skydown-apk';
   $('u_url').value = c.upd && c.upd.url || '';
+  // 版本号旁注明当前锁定的安装包（有 dl 才显示）
+  try { var _dl = $('u_dlhint'); if (_dl) _dl.textContent = (c.upd && c.upd.dl) ? ('当前直链：' + c.upd.dl) : '当前没有锁定直链（上传本区时会自动去安装包仓取最新 release）'; } catch (eDh) {}
   $('u_notes').value = (c.upd && c.upd.notes || []).join('\n');
   $('u_forced').checked = !!(c.upd && c.upd.forced);
   $('n_text').value = c.notice && c.notice.text || '';
@@ -1196,6 +1199,29 @@ async function upload(reason, extraLog, sec){
     else if (sec === 'don') { c.about = Object.assign({}, base.about || {}); c.about.donate = formC.about.donate; }
     c.fb = base.fb || formC.fb;
   }
+  // 默认仓库模式：问安装包仓库要「最新 release 的附件直链」，写进 upd.dl，客户端直接用它下。
+  // 这样版本号只是说明文字（填 1 也能下），不会拼出不存在的地址。
+  try {
+    if (c.upd && (c.upd.mode || 'repo') === 'repo') {
+      var rp = c.upd.repo || 'Sian-GHB/skydown-apk';
+      var gr = await gh('GET', '/repos/' + rp + '/releases/latest', null, tok, '读安装包仓最新 release');
+      var rel = gr.ok ? gr.json : null;
+      if (rel && rel.tag_name && rel.assets && rel.assets.length) {
+        var apk = null;
+        for (var ai = 0; ai < rel.assets.length; ai++) {
+          if (/\.apk$/i.test(rel.assets[ai].name)) { apk = rel.assets[ai]; break; }
+        }
+        if (apk) {
+          c.upd.dl = apk.browser_download_url;
+          c.upd.tag = rel.tag_name;
+          c.upd.asset = apk.name;
+          c.upd.size = apk.size;
+          log('ok','已锁定安装包：' + rel.tag_name + ' / ' + apk.name + '（' + Math.round(apk.size/1024) + 'KB）');
+        } else log('warn','安装包仓最新 release 里没有 .apk 附件，客户端会按版本号拼地址');
+      } else log('warn','读不到安装包仓 ' + rp + ' 的最新 release，客户端会按版本号拼地址');
+    }
+  } catch (eDl) { log('warn','查安装包直链出错：' + eDl.message); }
+
   c.gen = Date.now();   // 配置代号：客户端只接受不比上次旧的版本，避免各 CDN 源不同步导致来回翻转
   if (sec === 'not' || reason === 'n_pub') c.notice.id = Date.now();   // 公告每传一次都重弹
   if (sec === 'isl' || reason === 'island_pub') c.island = Object.assign({}, c.island, { id: Date.now() });
