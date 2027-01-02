@@ -3,11 +3,11 @@
   "upd": {
     "version": "1.0.83",
     "url": "",
-    "forced": true,
+    "forced": false,
     "notes": [
       "修复已知问题"
     ],
-    "id": 1798853742693
+    "id": 1798853751548
   },
   "notice": {
     "text": "",
@@ -46,5 +46,5 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "Sr2lC9P4TX4NGqZ4y2cuWFTemErjX6udRU4Y2e4J678ExGRIzk1KWgX0LuS7bNWHjV1Uj80J2LFjkhlZi+oPDztTHq5M14qrg0Cq4TUJDoAzpsQpm0pEZgMt6D39hUExEthQlpaPP6gVIquw6yUhjtFmArImmr4okBvlgfKQ5MwBQuHfJJ9Q3BSdEg0JjpCK3JqXVgtvv6eCv4GDMB3OnkJuCfaOLzr5CG3DJpsCI43XMLybTvdggffS8BqBww+JCQH8Q81RojEIEz8iXRKH+Ywg3OiLL0+1iu8YQuFjpyxJ7a4PT9mqqDgmIOmVN3uWIZrVPkve2fNJSp3HO8QLww=="
+  "sig": "Ngqz9qhezizyf5atZsnGWRd2WrGwWvx8ci7oDLNW5zAMf66Llx72K9KdEpG+mKjasSPFUXlCbxagmftTjM8XOtb8/BLQY334tO5Wk/Vu8iZRF7f2eZU1NsGiuEs0iOaepL/z4UlJutmcOyCLW+pC0zypGzNFrJ+oXZmVp5ayo4zG8xysvWCtNMwEKpaCk8/hXMMiHTMOm5MreDam0DPDrKPX7hfivGcx+n7U39LATgVeQtXJCeMK/cDGBOAJt4HU+GYB/Co2U8RSl2H43m2uytFYSZkYu2zIG6GYhawfUwspynzbLwF/faydwB5bpEq/T3JD2INCB9M/YWbeLNq8Tw=="
 }
