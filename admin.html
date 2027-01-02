@@ -449,30 +449,39 @@ async function gh(method, path, bodyObj, tok, label, repoOverride){
 
 /* ---------- 表单 → 配置 ---------- */
 function collect(){
+  // 只根据表单拼一份副本，绝不改动全局 cfg（以前直接改 cfg，导致别的区未上传的编辑被带上去、甚至互相覆盖）
+  const c = JSON.parse(JSON.stringify(cfg || {}));
   const notes = $('u_notes').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  cfg.v = $('u_ver').value.trim() || cfg.v || '1.0.83';
-  cfg.upd = { version: $('u_ver').value.trim() || cfg.v, url: $('u_url').value.trim(),
-    forced: $('u_forced').checked, notes: notes.length?notes:['修复已知问题'] };
-  cfg.notice = cfg.notice || {};
-  cfg.notice.text = $('n_text').value.trim();
-  cfg.notice.forced = $('n_force').checked;
-  cfg.notice.button = ($('n_btn').value.trim() || '我知道了');
-  cfg.notice.action = cfg.notice.button.indexOf('更新') >= 0 ? 'update' : '';
-  cfg.disable = { on: $('d_on').checked, msg: $('d_msg').value.trim() || '本软件已暂停使用，请等候通知。' };
-  cfg.kill = $('kill').checked;
-  cfg.island = {
+  c.v = $('u_ver').value.trim() || c.v || '1.0.83';
+  c.upd = Object.assign({}, c.upd || {}, { version: $('u_ver').value.trim() || c.v, url: $('u_url').value.trim(),
+    forced: $('u_forced').checked, notes: notes.length?notes:['修复已知问题'] });
+  c.notice = Object.assign({}, c.notice || {}, {
+    text: $('n_text').value.trim(),
+    forced: $('n_force').checked,
+    button: ($('n_btn').value.trim() || '我知道了')
+  });
+  c.notice.action = c.notice.button.indexOf('更新') >= 0 ? 'update' : '';
+  c.disable = { on: $('d_on').checked, msg: $('d_msg').value.trim() || '本软件已暂停使用，请等候通知。' };
+  c.kill = $('kill').checked;
+  c.island = Object.assign({}, c.island || {}, {
     on: $('i_on').checked,
     title: ($('i_title').value.trim() || '通知'),
     msg: $('i_msg').value.trim(),
     amount: Math.max(1, Math.min(60, parseInt($('i_interval').value, 10) || 30)),
     unit: $('i_unit').value,
     kind: $('i_kind').value
-  };
-  cfg.about = cfg.about || {};
-  cfg.fb = { repo: ($('fb_repo').value.trim() || 'Sian-GHB/icar-feedback') };   // 只放仓库名，令牌绝不进公开配置
-  cfg.about.group = { text: $('g_text').value.trim(), img: gImgB64, forceOnBoot: $('g_force').checked, id: (cfg.about.group && cfg.about.group.id) || Date.now() };
-  cfg.about.donate = { text: $('d_text2').value.trim(), img: dImgB64, forceOnBoot: $('d_force').checked, id: (cfg.about.donate && cfg.about.donate.id) || Date.now() };
-  return cfg;
+  });
+  c.about = c.about || {};
+  c.fb = { repo: ($('fb_repo').value.trim() || 'Sian-GHB/icar-feedback') };   // 只放仓库名，令牌绝不进公开配置
+  c.about.group = Object.assign({}, c.about.group || {}, {
+    text: $('g_text').value.trim(), img: gImgB64, forceOnBoot: $('g_force').checked,
+    id: (c.about.group && c.about.group.id) || Date.now()
+  });
+  c.about.donate = Object.assign({}, c.about.donate || {}, {
+    text: $('d_text2').value.trim(), img: dImgB64, forceOnBoot: $('d_force').checked,
+    id: (c.about.donate && c.about.donate.id) || Date.now()
+  });
+  return c;
 }
 function fill(c){
   if(!c) return;
@@ -508,18 +517,28 @@ async function upload(reason, extraLog, sec){
   if (!repo) { log('err','仓库名是空的，先填仓库'); return false; }
   if (!tok) { log('err','Token 是空的，填上 Token 才能上传'); return false; }
   log('info','开始上传（原因：' + (reason||'保存') + (sec ? ('，分区：' + ({upd:'更新页',not:'公告页',dis:'停用',isl:'星空岛',grp:'加群弹窗',don:'赞助作者弹窗'}[sec]||sec)) : '，全部') + '）');
-  const c = collect();
-  // 只传一个分区时：其它分区恢复成 cfg 里已同步的云端值，避免把未上传的编辑带出去
-  if (sec === 'upd') { c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; c.about = cfg.about; }
-  else if (sec === 'not') { c.upd = cfg.upd; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; c.about = cfg.about; }
-  else if (sec === 'dis') { c.upd = cfg.upd; c.notice = cfg.notice; c.island = cfg.island; c.about = cfg.about; }
-  else if (sec === 'isl') { c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.about = cfg.about; }
-  else if (sec === 'grp' || sec === 'don') {
-    // 只上传加群或只上传赞助：另一边沿用云端值，避免把没上传的编辑带出去
-    c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island;
-    c.about = Object.assign({}, cfg.about || {});
-    if (sec === 'grp') c.about.donate = (cfg.about && cfg.about.donate) || { text: '', img: '', forceOnBoot: false, id: Date.now() };
-    else c.about.group = (cfg.about && cfg.about.group) || { text: '', img: '', forceOnBoot: false, id: Date.now() };
+  // 先读云端最新配置当基线：分区上传时，其它分区一律取云端的值（不取本地表单、不取本地缓存 cfg），
+  // 这样「上传加群」不会把没上传的赞助改动带上去，反过来也一样，两边不再互相覆盖。
+  let base = cfg;
+  try {
+    const g0 = await gh('GET', '/contents/remote.dat?ref=main&_t=' + Date.now(), null, tok, '读云端基线');
+    if (g0.ok && g0.json && g0.json.content) {
+      base = dec(atob(String(g0.json.content).replace(/\s+/g,'')), true);
+      log('ok','云端基线已读取（版本 ' + base.v + '）');
+    } else log('warn','读不到云端基线，使用本地缓存配置作基线');
+  } catch (e0) { log('warn','读云端基线出错：' + e0.message + '，使用本地缓存配置作基线'); }
+  const formC = collect();
+  let c = formC;
+  if (sec) {
+    // 基线整份复制，再只把「本分区」的字段替换为表单值
+    c = JSON.parse(JSON.stringify(base));
+    if (sec === 'upd') { c.v = formC.v; c.upd = formC.upd; }
+    else if (sec === 'not') { c.notice = formC.notice; }
+    else if (sec === 'dis') { c.disable = formC.disable; c.kill = formC.kill; }
+    else if (sec === 'isl') { c.island = formC.island; }
+    else if (sec === 'grp') { c.about = Object.assign({}, base.about || {}); c.about.group = formC.about.group; }
+    else if (sec === 'don') { c.about = Object.assign({}, base.about || {}); c.about.donate = formC.about.donate; }
+    c.fb = base.fb || formC.fb;
   }
   if (sec === 'not' || reason === 'n_pub') c.notice.id = Date.now();   // 公告每传一次都重弹
   if (sec === 'isl' || reason === 'island_pub') c.island = Object.assign({}, c.island, { id: Date.now() });
