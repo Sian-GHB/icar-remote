@@ -243,6 +243,7 @@
     <button class="ghost small" data-act="clear" data-sec="upd">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="upd">同步云端</button>
     <button class="small" data-act="upload" data-sec="upd">上传本区</button>
+    <button class="ghost small" data-act="purge" data-sec="upd">清除云端缓存</button>
   </div>
 </div>
 
@@ -258,6 +259,7 @@
     <button class="ghost small" data-act="clear" data-sec="not">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="not">同步云端</button>
     <button class="small" data-act="upload" data-sec="not">上传本区</button>
+    <button class="ghost small" data-act="purge" data-sec="not">清除云端缓存</button>
   </div>
 </div>
 
@@ -272,6 +274,7 @@
     <button class="ghost small" data-act="clear" data-sec="dis">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="dis">同步云端</button>
     <button class="small" data-act="upload" data-sec="dis">上传本区</button>
+    <button class="ghost small" data-act="purge" data-sec="dis">清除云端缓存</button>
   </div>
 </div>
 
@@ -292,6 +295,7 @@
     <button class="ghost small" data-act="clear" data-sec="grp">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="grp">同步云端</button>
     <button class="small" data-act="upload" data-sec="grp">上传本区</button>
+    <button class="ghost small" data-act="purge" data-sec="grp">清除云端缓存</button>
   </div>
 </div>
 
@@ -312,6 +316,7 @@
     <button class="ghost small" data-act="clear" data-sec="don">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="don">同步云端</button>
     <button class="small" data-act="upload" data-sec="don">上传本区</button>
+    <button class="ghost small" data-act="purge" data-sec="don">清除云端缓存</button>
   </div>
 </div>
 
@@ -336,6 +341,7 @@
     <button class="ghost small" data-act="clear" data-sec="isl">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="isl">同步云端</button>
     <button class="small" data-act="upload" data-sec="isl">上传本区</button>
+    <button class="ghost small" data-act="purge" data-sec="isl">清除云端缓存</button>
   </div>
 </div>
 
@@ -540,6 +546,7 @@ async function upload(reason, extraLog, sec){
     else if (sec === 'don') { c.about = Object.assign({}, base.about || {}); c.about.donate = formC.about.donate; }
     c.fb = base.fb || formC.fb;
   }
+  c.gen = Date.now();   // 配置代号：客户端只接受不比上次旧的版本，避免各 CDN 源不同步导致来回翻转
   if (sec === 'not' || reason === 'n_pub') c.notice.id = Date.now();   // 公告每传一次都重弹
   if (sec === 'isl' || reason === 'island_pub') c.island = Object.assign({}, c.island, { id: Date.now() });
   // 更新区被「上传本区 / 触发更新 / 勾强制更新」时换一个 upd.id：
@@ -728,6 +735,35 @@ var SEC_FIELDS = {
 };
 var SEC_NAME = { upd:'更新页', not:'公告页', dis:'停用/报废', isl:'星空岛通知', grp:'加群弹窗', don:'赞助作者弹窗' };
 
+/* 清除云端缓存：把该分区在云端配置里恢复成「空 / 关闭」的出厂态，并打一个清理信号 id，
+   控车端在拉配置时发现 clear.<分区> 变了就清掉本机对应分区的缓存（弹窗已弹出记录、图片、本地文案等）。 */
+function blankSec(c, sec){
+  var now = Date.now();
+  c = c || {};
+  if (sec === 'upd') {
+    c.upd = Object.assign({}, c.upd || {}, { version: '', url: '', notes: [], forced: false, push: 0 });
+    c.upd.id = now;
+  } else if (sec === 'not') {
+    c.notice = { text: '', button: '我知道了', forced: false, action: '', id: now };
+  } else if (sec === 'dis') {
+    c.disable = { on: false, msg: '' };
+    c.kill = false;
+  } else if (sec === 'isl') {
+    c.island = { on: false, title: '通知', msg: '', amount: 30, unit: 'sec', kind: 'info', id: now };
+  } else if (sec === 'grp') {
+    c.about = Object.assign({}, c.about || {});
+    c.about.group = { text: '', img: '', forceOnBoot: false, id: now };
+  } else if (sec === 'don') {
+    c.about = Object.assign({}, c.about || {});
+    c.about.donate = { text: '', img: '', forceOnBoot: false, id: now };
+  }
+  c.clear = Object.assign({}, c.clear || {}, (function(o){ o[sec] = String(now); return o; })({}));
+  c.v = c.v || '1.0.83';
+  c.gen = now;
+  return c;
+}
+
+
 function clearSec(sec){
   if (sec === 'upd') { $('u_ver').value=''; $('u_url').value=''; $('u_notes').value=''; $('u_forced').checked=false; }
   else if (sec === 'not') { $('n_text').value=''; $('n_btn').value=''; $('n_force').checked=false; }
@@ -789,6 +825,42 @@ document.addEventListener('click', async function (ev) {
   var act = b.getAttribute('data-act'), sec = b.getAttribute('data-sec');
   if (!act || !sec) return;
   if (act === 'clear') { clearSec(sec); log('warn','已清空 ' + SEC_NAME[sec] + ' 的输入（仅本地，未上传）'); }
+  else if (act === 'purge') {
+    b.disabled = true;
+    log('info','清除云端缓存：' + SEC_NAME[sec] + '（把云端本区恢复出厂，并发清理信号）');
+    try {
+      // 先读云端最新做基线，只动本区，别碰别的区
+      var g0 = await gh('GET', '/contents/remote.dat?ref=main&_t=' + Date.now(), null, $('tok').value.trim(), '读云端');
+      if (!g0.ok || !g0.json || !g0.json.content) { log('err','清除云端缓存失败：读不到云端'); return; }
+      var base;
+      try { base = dec(atob(String(g0.json.content).replace(/\s+/g,'')), true); }
+      catch (e1) { log('err','云端配置解码失败：' + e1.message); return; }
+      if (window.__cfgSig && !window.__cfgSig.verifyObject(base, base.sig)) { log('err','云端配置验签失败，不动它'); return; }
+      var c = JSON.parse(JSON.stringify(base));
+      delete c.sig;
+      c = blankSec(c, sec);
+      var encStr;
+      try {
+        c.sig = window.__cfgSig.signObject(c);
+        if (!window.__cfgSig.verifyObject(c, c.sig)) throw new Error('自验签失败');
+        encStr = enc(c);
+      } catch (e2) { log('err','本地签名/加密失败：' + e2.message); return; }
+      var a = await gh('PUT', '/contents/remote.dat',
+        { message: 'clear cloud cache: ' + sec, content: encStr, sha: g0.json.sha }, $('tok').value.trim(), '写 remote.dat');
+      if (!a.ok) { log('err','清除失败：remote.dat 没写进去'); return; }
+      // 明文备份同步清
+      try {
+        var gu = await gh('GET', '/contents/update.json?ref=main', null, $('tok').value.trim(), '读 update.json');
+        if (gu.ok && gu.json && gu.json.sha) {
+          await gh('PUT', '/contents/update.json', { message: 'clear cloud cache: ' + sec, content: JSON.stringify(c, null, 2), sha: gu.json.sha }, $('tok').value.trim(), '写 update.json');
+        }
+      } catch (e3) {}
+      cfg = c;
+      // 表单同步成清空后的样子，免得屏幕上还留着刚清掉的内容
+      try { await syncSec(sec); } catch (e5) {}
+      log('ok','云端 ' + SEC_NAME[sec] + ' 已清空，清理信号已写入（控车端下次拉配置会清它本机这区的缓存）');
+    } finally { b.disabled = false; }
+  }
   else if (act === 'sync') { b.disabled = true; try { await syncSec(sec); } finally { b.disabled = false; } }
   else if (act === 'upload') {
     b.disabled = true;
