@@ -63,13 +63,16 @@
  .tb-title{font-size:14px;font-weight:700;color:#eef3ff}
  .tb-ver{font-size:11px;color:#8fa2bd;font-family:ui-monospace,Menlo,monospace}
  .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
- .monchip{position:sticky;top:8px;z-index:130;display:inline-flex;align-items:center;gap:8px;margin-left:auto;
-   padding:6px 12px 6px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);
+ .monchip{position:fixed;left:10px;top:10px;z-index:190;display:inline-flex;flex-direction:column;align-items:center;gap:3px;
+   padding:7px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.22);
    background:rgba(10,14,26,.92);backdrop-filter:blur(14px) saturate(160%);
    box-shadow:0 6px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16);
-   font:inherit;font-size:11.5px;font-weight:650;color:#dbe6f7;cursor:pointer;
-   transition:transform .12s ease,box-shadow .2s ease,border-color .2s ease;float:right}
+   font:inherit;font-size:10.5px;font-weight:650;color:#dbe6f7;cursor:pointer;touch-action:none;
+   transition:opacity .35s ease,transform .12s ease,box-shadow .2s ease,border-color .2s ease}
  .monchip:active{transform:scale(.96)}
+ .monchip.dim{opacity:.30}
+ .monchip.dragging{transition:border-color .2s ease;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+ .monchip .mline{display:flex;align-items:center;gap:5px}
  .monled{width:9px;height:9px;border-radius:50%;flex:none;display:block;background:#4be27d;box-shadow:0 0 8px rgba(75,226,125,.95)}
  .montxt{letter-spacing:.2px;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
  .monlv{font-size:10px;opacity:.72;font-family:ui-monospace,Menlo,monospace}
@@ -117,6 +120,31 @@
  .monev.bad .m{color:#ff9b9b}
  .monev.warn .m{color:#ffd88a}
 
+ .rsheet{position:fixed;inset:0;z-index:260;display:none;background:rgba(3,6,12,.55);backdrop-filter:blur(3px)}
+ .rsheet.show{display:flex}
+ .rbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,520px);height:min(84vh,720px);
+   display:flex;flex-direction:column;border-radius:16px;border:1px solid rgba(255,255,255,.18);
+   background:rgba(8,12,22,.98);box-shadow:0 20px 60px rgba(0,0,0,.7);padding:12px}
+ .rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+ .rtitle{display:flex;align-items:center;gap:7px;font-size:13px;color:#eef3ff}
+ .rsub{font-size:11px;color:#8fa2bd}
+ .rpathbar{font:11.5px ui-monospace,Menlo,monospace;color:#8fa2bd;padding:6px 8px;border-radius:8px;
+   background:rgba(255,255,255,.05);margin-bottom:8px;word-break:break-all}
+ .rlist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:5px}
+ .rf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;
+   border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);cursor:pointer;
+   font:11.5px ui-monospace,Menlo,monospace;color:#cfdcf0;text-align:left}
+ .rf:active{background:rgba(255,255,255,.12)}
+ .rf.dir{color:#9fd0ff}
+ .rf.warn{border-color:rgba(255,194,74,.5);background:rgba(255,194,74,.10)}
+ .rf.bad{border-color:rgba(255,90,90,.55);background:rgba(255,90,90,.12)}
+ .rf.ink{border-color:rgba(120,220,255,.65);box-shadow:0 0 0 2px rgba(120,220,255,.25) inset;animation:rfInk 1.2s ease-in-out infinite}
+ @keyframes rfInk{0%,100%{background:rgba(120,220,255,.10)}50%{background:rgba(120,220,255,.22)}}
+ .rf .sz{color:#7d8ea6;font-size:10.5px;flex:none}
+ .rview{flex:1;display:flex;flex-direction:column;min-height:0}
+ .rview pre{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0;padding:8px;border-radius:8px;
+   background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.12);font:11px ui-monospace,Menlo,monospace;color:#b9c8db}
+ .rview .rvhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px;color:#e6eefc}
  .fbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
  .fbar button{flex:1;min-width:96px;padding:9px 10px;font-size:12.5px;border-radius:10px}
  .hhid{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -296,12 +324,26 @@
     <div class="tb-ver" id="tbVer">版本 —</div>
   </div>
   <button id="monChip" class="monchip" type="button" data-lv="0">
-    <i id="monDot" class="monled"></i>
+    <span class="mline"><i id="monDot" class="monled"></i><span class="monlv" id="monLv">L0</span></span>
     <span class="montxt" id="monTxt">巡守中</span>
-    <span class="monlv" id="monLv">L0</span>
   </button>
 </div>
 <div id="monPanel" class="monpanel" style="display:none"></div>
+
+<div id="repoSheet" class="rsheet" aria-hidden="true">
+  <div class="rbox">
+    <div class="rhead">
+      <div class="rtitle"><i id="rsLed" class="monled"></i><b id="rsTitle">仓库文件</b><span id="rsLv" class="rsub"></span></div>
+      <span style="display:flex;gap:6px">
+        <button class="ghost small" id="rsRefresh">刷新</button>
+        <button class="ghost small" id="rsClose">关闭</button>
+      </span>
+    </div>
+    <div class="rpathbar" id="rsPath">/</div>
+    <div class="rlist" id="rsList"></div>
+    <div class="rview" id="rsView" style="display:none"></div>
+  </div>
+</div>
 <h1 style="display:none">iCar Remote 远程管理台</h1>
 <p class="sub">每个区块只有一套按钮：<b>清空本区 / 同步云端 / 上传本区</b>。改完点「上传本区」才生效；上传成功表单自动清空；勾选重开关（强制更新 / 停用 / 报废 / 星空岛开关）会立刻上传，不再另设「保存 / 发布」按钮。</p>
 
@@ -319,7 +361,8 @@
 
 <div class="card">
   <h2>1. 更新页</h2>
-  <label>新版本号（云端已是最新则自动提示下一版）</label><input id="u_ver" placeholder="1.1.8">
+  <label class="switch" style="margin-top:2px"><input type="checkbox" id="u_on"><span class="sw-track"></span><span class="sw-txt">更新开关<span class="sw-sub">开＝控车端弹更新；关＝一律不弹（与版本号无关）</span></span></label>
+  <label>新版本号（附带说明，不决定弹不弹）</label><input id="u_ver" placeholder="2.0.0">
   <label>更新来源</label>
   <select id="u_mode">
     <option value="repo">默认仓库更新（直链，自动下载安装包）</option>
@@ -648,6 +691,7 @@ function syncCloudVer(){
     if (chip) chip.setAttribute('data-lv', String(lv));
     var t = $('monTxt'); if (t) t.textContent = desc || LV[lv].txt;
     var n = $('monLv'); if (n) n.textContent = 'L' + lv;
+    try { if (window.__chipWake) window.__chipWake(); } catch (eW) {}
     paint();
   }
 
@@ -667,6 +711,9 @@ function syncCloudVer(){
       if (rel && rel.assets) rel.assets.forEach(function(a){ assets[a.name] = a.size + ':' + (a.id || ''); });
 
       var worst = 0;
+      var alertFiles = [];                       // 触发预警的文件（双击悬浮块→面板定位+高亮）
+      function mark(f){ if (f && alertFiles.indexOf(f) < 0) alertFiles.push(f); }
+      window.__repoAlert = { lv: 0, files: [], msg: '' };
       function bump(lv, desc){ if (lv > worst) { worst = lv; } setState(lv, desc); }
       if (snap) {
         var added = [], gone = [], changed = [];
@@ -678,6 +725,7 @@ function syncCloudVer(){
           if (gone.length) parts.push('删除 ' + gone.length + '（' + gone.slice(0,3).join('，') + '）');
           if (changed.length) parts.push('改动 ' + changed.length + '（' + changed.slice(0,3).join('，') + '）');
           pushEv('warn', '仓库文件变化：' + parts.join('；'), now);
+          added.concat(gone, changed).forEach(mark);
           bump(2, '文件有变动');
         }
         if (snap.commit && csha && snap.commit !== csha) {
@@ -686,6 +734,7 @@ function syncCloudVer(){
         }
         if (JSON.stringify(snap.assets||{}) !== JSON.stringify(assets)) {
           pushEv('warn', 'release 附件变化：' + (rel && rel.tag_name ? rel.tag_name : '?'), now);
+          mark('{release} ' + (rel && rel.tag_name ? rel.tag_name : ''));
           bump(4, '附件被换过');
         }
       } else {
@@ -699,7 +748,7 @@ function syncCloudVer(){
         if (raw && raw.content) {
           var c = dec(atob(String(raw.content).replace(/\s+/g,'')), true);
           if (window.__cfgSig && window.__cfgSig.verifyObject(c, c.sig)) pushEv('ok', 'remote.dat 验签通过（v' + (c.v||'?') + '）', now);
-          else { pushEv('bad', 'remote.dat 验签失败：可能被改过', now); bump(5, '验签失败'); }
+          else { pushEv('bad', 'remote.dat 验签失败：可能被改过', now); mark('remote.dat'); bump(5, '验签失败'); }
         }
       } catch (e) {}
       try {
@@ -708,20 +757,238 @@ function syncCloudVer(){
         var a = dec(jd, false), b = dec(gh, false);
         if (a && b) {
           if (JSON.stringify(a) === JSON.stringify(b)) pushEv('ok', '镜像一致（jsDelivr = GitHub）', now);
-          else { pushEv('warn', '镜像不同步：jsDelivr 与 GitHub 内容不一致', now); bump(3, '镜像不同步'); }
+          else { pushEv('warn', '镜像不同步：jsDelivr 与 GitHub 内容不一致', now); mark('remote.dat'); bump(3, '镜像不同步'); }
         }
       } catch (e) {}
 
       snap = { files: m, commit: csha, assets: assets };
+      window.__repoAlert = { lv: worst, files: alertFiles.slice(), msg: evs.length ? (evs[0] && evs[0].msg) || '' : '' };
       lastAt = now; saveSnap();
       // 本轮没有任何异常 → 归零绿点
       if (worst === 0) setState(0, lastAt ? ('正常 · ' + new Date(lastAt).toTimeString().slice(0,5)) : '一切正常');
       paint();
     } catch (e) {
       pushEv('bad', '监控失败：' + e.message, now);
+      window.__repoAlert = { lv: 4, files: ['remote.dat'], msg: '监控读不到：' + e.message };
       setState(4, '监控读不到'); paint();
     }
   }
+  /* ---------- 仓库文件浏览（双击悬浮块打开）：列全部文件 / 点开看内容 / 警戒源自动定位+高亮 ---------- */
+  (function repoSheet(){
+    var sheet = $('repoSheet'), list = $('rsList'), view = $('rsView'), pathEl = $('rsPath');
+    var rsTitle = $('rsTitle'), rsLv = $('rsLv'), rsLed = $('rsLed');
+    if (!sheet) return;
+    var files = [];          // [{path, sha, size}]
+    var curDir = '';
+    var LV_NAME = ['正常','提示','关注','警告','高危','异常','紧急'];
+
+    function tokv(){ return $('tok').value.trim(); }
+    function repo(){ return ($('repo').value.trim() || 'Sian-GHB/nb5k-cfg'); }
+    function hdr(){ return Object.assign({'Accept':'application/vnd.github+json'}, tokv() ? {'Authorization':'Bearer '+tokv()} : {}); }
+    function esc(v){ return String(v == null ? '' : v).replace(/[<>&"]/g, function(c){ return ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]; }); }
+
+    async function loadTree(){
+      list.innerHTML = '<p class="mini" style="color:#8fa2bd">正在读取仓库文件…</p>';
+      view.style.display = 'none'; list.style.display = 'flex';
+      try {
+        var r = await fetch('https://api.github.com/repos/' + repo() + '/git/trees/main?recursive=1&_t=' + Date.now(),
+                            {headers: hdr(), cache: 'no-store'});
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var j = await r.json();
+        files = (j.tree || []).filter(function(t){ return t.type === 'blob'; })
+          .map(function(t){ return { path: t.path, sha: t.sha, size: t.size || 0 }; });
+        renderDir('');
+      } catch (e) {
+        list.innerHTML = '<p class="mini" style="color:#ff9b9b">读不到仓库文件：' + esc(e.message) + '</p>';
+      }
+    }
+
+    function renderDir(dir){
+      curDir = dir || '';
+      pathEl.textContent = '/' + curDir;
+      var prefix = curDir ? (curDir + '/') : '';
+      var dirs = {}, items = [];
+      files.forEach(function(f){
+        if (f.path.indexOf(prefix) !== 0) return;
+        var rest = f.path.slice(prefix.length);
+        var i = rest.indexOf('/');
+        if (i >= 0) dirs[rest.slice(0, i)] = true;
+        else items.push(f);
+      });
+      var html = '';
+      if (curDir) html += '<button class="rf dir" data-up="1"><span>../ 返回上一级</span></button>';
+      Object.keys(dirs).sort().forEach(function(d){
+        html += '<button class="rf dir" data-dir="' + esc(prefix + d) + '"><span>' + esc(d) + '/</span><span class="sz">目录</span></button>';
+      });
+      items.sort(function(a,b){ return a.path.localeCompare(b.path); }).forEach(function(f){
+        var nm = f.path.slice(prefix.length);
+        html += '<button class="rf" data-file="' + esc(f.path) + '" data-size="' + (f.size || 0) + '">'
+          + '<span>' + esc(nm) + '</span><span class="sz">' + fmtSize(f.size) + '</span></button>';
+      });
+      if (!html) html = '<p class="mini" style="color:#8fa2bd">这个目录是空的</p>';
+      list.innerHTML = html;
+      Array.prototype.forEach.call(list.querySelectorAll('.rf'), function(el){
+        el.onclick = function(){
+          if (el.getAttribute('data-up')) { renderDir(curDir.indexOf('/') > 0 ? curDir.slice(0, curDir.lastIndexOf('/')) : ''); return; }
+          var d = el.getAttribute('data-dir');
+          if (d) { renderDir(d); return; }
+          var fp = el.getAttribute('data-file');
+          if (fp) openFile(fp, el);
+        };
+      });
+    }
+
+    function fmtSize(n){ n = n || 0; return n < 1024 ? (n + ' B') : n < 1048576 ? ((n/1024).toFixed(1) + ' KB') : ((n/1048576).toFixed(2) + ' MB'); }
+
+    async function openFile(path, rowEl){
+      list.style.display = 'none';
+      view.style.display = 'flex';
+      pathEl.textContent = '/' + path;
+      view.innerHTML = '<div class="rvhead"><b>' + esc(path) + '</b><span><button class="ghost small" id="rvBack">返回列表</button></span></div>'
+        + '<pre id="rvPre">读取中…</pre>';
+      var bk = $('rvBack'); if (bk) bk.onclick = function(){ view.style.display = 'none'; list.style.display = 'flex'; renderDir(curDir); };
+      var pre = $('rvPre');
+      try {
+        var r = await fetch('https://api.github.com/repos/' + repo() + '/contents/' + path.split('/').map(encodeURIComponent).join('/') + '?ref=main&_t=' + Date.now(),
+                            {headers: Object.assign(hdr(), {Accept: 'application/vnd.github.raw'}), cache: 'no-store'});
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var t = await r.text();
+        if (t.length > 300000) t = t.slice(0, 300000) + '\n\n…（内容过长，只显示前 300KB）';
+        pre.textContent = t || '（空文件）';
+      } catch (e) {
+        pre.textContent = '读不到这个文件：' + e.message;
+      }
+      // 高亮：警戒源文件
+      if (window.__repoAlert && (window.__repoAlert.files || []).indexOf(path) >= 0) {
+        pre.style.borderColor = 'rgba(255,194,74,.6)';
+        pre.style.background = 'rgba(255,194,74,.10)';
+      }
+    }
+
+    // 面板打开：刷新等级灯；若等级>0，自动定位到第一个警戒源文件并高亮
+    window.__repoSheetOpen = async function(){
+      sheet.classList.add('show');
+      var al = window.__repoAlert || { lv: 0, files: [] };
+      if (rsLv) rsLv.textContent = 'L' + (al.lv || 0) + ' · ' + (LV_NAME[al.lv || 0] || '');
+      if (rsLed) rsLed.style.background = ['#4be27d','#4fa8ff','#4fa8ff','#ffc24a','#ffc24a','#ff5a5a','#ff5a5a'][al.lv || 0];
+      await loadTree();
+      var af = (al.files || []).filter(function(f){ return f && files.some(function(x){ return x.path === f; }); })[0];
+      if (al.lv > 0 && af) {
+        // 定位：切到该文件所在目录再打开它（列表里也标出来）
+        renderDir(af.indexOf('/') >= 0 ? af.slice(0, af.lastIndexOf('/')) : '');
+        var row = null;
+        Array.prototype.forEach.call(list.querySelectorAll('.rf'), function(el){
+          if (el.getAttribute('data-file') === af) row = el;
+        });
+        if (row) {
+          row.classList.add('ink');
+          try { row.scrollIntoView({block: 'center'}); } catch (e) {}
+        }
+        await openFile(af, row);
+        try { if (si) si(); } catch (e) {}
+      }
+    };
+    window.__repoSheetClose = function(){ sheet.classList.remove('show'); };
+    if ($('rsClose')) $('rsClose').onclick = function(){ sheet.classList.remove('show'); };
+    if ($('rsRefresh')) $('rsRefresh').onclick = function(){ loadTree(); };
+    if (sheet) sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('show'); });
+  })();
+
+  /* ---------- 悬浮块：自由拖动 / 3 秒不动自动吸边变 30% / 碰它或新状态恢复 / 双击开文件面板 ---------- */
+  (function chipDrag(){
+    var chip = $('monChip');
+    if (!chip) return;
+    var POS_KEY = 'adm.chip.pos', EDGE = 10, DIM_MS = 3000;
+    var dimT = 0, moved = false, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+
+    function clamp(x, y) {
+      var w = chip.offsetWidth || 70, h = chip.offsetHeight || 46;
+      var W = window.innerWidth, H = window.innerHeight;
+      x = Math.max(2, Math.min(W - w - 2, x));
+      y = Math.max(2, Math.min(H - h - 2, y));
+      return { x: x, y: y };
+    }
+    function setPos(x, y) {
+      var p = clamp(x, y);
+      chip.style.left = p.x + 'px'; chip.style.top = p.y + 'px';
+      chip.style.right = 'auto'; chip.style.bottom = 'auto';
+      return p;
+    }
+    function snapEdge(save) {
+      var w = chip.offsetWidth || 70, h = chip.offsetHeight || 46;
+      var cur = chip.getBoundingClientRect();
+      var midX = cur.left + w / 2, W = window.innerWidth, H = window.innerHeight;
+      var x = (midX < W / 2) ? EDGE : (W - w - EDGE);
+      var y = Math.max(EDGE, Math.min(H - h - EDGE, cur.top));
+      var p = setPos(x, y);
+      if (save) { try { localStorage.setItem(POS_KEY, JSON.stringify(p)); } catch (e) {} }
+    }
+    function wake(keepDim) {
+      // 有动作/有新状态：恢复不透明，重新计 3 秒
+      if (dimT) { clearTimeout(dimT); dimT = 0; }
+      chip.classList.remove('dim');
+      if (!keepDim) armDim();
+    }
+    function armDim() {
+      if (dimT) clearTimeout(dimT);
+      dimT = setTimeout(function () {
+        dimT = 0;
+        if (!dragging && document.visibilityState === 'visible') chip.classList.add('dim');
+      }, DIM_MS);
+    }
+    function restore() {
+      try {
+        var p = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+        if (p && typeof p.x === 'number') { setPos(p.x, p.y); return true; }
+      } catch (e) {}
+      return false;
+    }
+    if (!restore()) setPos(EDGE, EDGE);           // 默认屏幕左上角
+    wake();
+
+    // 拖动（pointer 事件，兼容鼠标/触摸）
+    chip.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      dragging = true; moved = false;
+      var r = chip.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      try { chip.setPointerCapture(e.pointerId); } catch (x) {}
+      chip.classList.add('dragging'); wake();
+      e.stopPropagation();
+    });
+    chip.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      setPos(ox + dx, oy + dy);
+      e.preventDefault();
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false; chip.classList.remove('dragging');
+      try { chip.releasePointerCapture(e.pointerId); } catch (x) {}
+      if (moved) { snapEdge(true); armDim(); }
+    }
+    chip.addEventListener('pointerup', endDrag);
+    chip.addEventListener('pointercancel', endDrag);
+
+    // 双击 → 打开仓库文件面板（先 wake，保持不透明）
+    chip.addEventListener('dblclick', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      wake();
+      try { if (window.__repoSheetOpen) window.__repoSheetOpen(); } catch (x) {}
+    });
+    // 单击（未拖动）也唤醒一次，不触发面板
+    chip.addEventListener('click', function () { wake(); });
+
+    // 有新状态（等级变化/事件面板更新）→ 自己出来
+    window.__chipWake = wake;
+    window.addEventListener('resize', function () {
+      try { var p = JSON.parse(localStorage.getItem(POS_KEY) || 'null'); if (p) setPos(p.x, p.y); else setPos(EDGE, EDGE); } catch (e) {}
+    });
+    window.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') wake(); });
+  })();
+
   window.__repoMonitorRun = run;
   if ($('monChip')) $('monChip').onclick = run;
   loadSnap(); paint();
@@ -735,7 +1002,8 @@ function collect(){
   const c = JSON.parse(JSON.stringify(cfg || {}));
   const notes = $('u_notes').value.split('\n').map(s=>s.trim()).filter(Boolean);
   c.v = $('u_ver').value.trim() || c.v || '1.0.83';
-  c.upd = Object.assign({}, c.upd || {}, { version: $('u_ver').value.trim() || c.v, url: $('u_url').value.trim(),
+  c.upd = Object.assign({}, c.upd || {}, { version: $('u_ver').value.trim() || c.v,
+    on: !!($('u_on') && $('u_on').checked), url: $('u_url').value.trim(),
     mode: ($('u_mode') && $('u_mode').value) || 'repo',
     repo: (($('u_repo') && $('u_repo').value.trim()) || 'Sian-GHB/skydown-apk'),
     forced: $('u_forced').checked, notes: notes.length?notes:['修复已知问题'] });
@@ -769,6 +1037,7 @@ function collect(){
 }
 function fill(c){
   if(!c) return;
+  if ($('u_on')) $('u_on').checked = !!(c.upd && c.upd.on);
   $('u_ver').value = c.upd && c.upd.version || '';
   if ($('u_mode')) $('u_mode').value = (c.upd && c.upd.mode) || 'repo';
   if ($('u_repo')) $('u_repo').value = (c.upd && c.upd.repo) || 'Sian-GHB/skydown-apk';
@@ -955,7 +1224,7 @@ $('loadBtn').onclick = async () => {
 
 // 开关改了只是本地未提交状态；点「上传本区」才真正生效（以前 change 立即上传，会出现
 // 云端已勾选、界面却被 clearSec 刷新成不勾选的情况）
-['u_forced','n_force','d_on','kill','i_on','g_force','d_force'].forEach(function(id){
+['u_on','u_forced','n_force','d_on','kill','i_on','g_force','d_force'].forEach(function(id){
   const el = $(id);
   if (!el) return;
   el.addEventListener('change', function () {
@@ -1024,7 +1293,7 @@ function blankSec(c, sec){
   var now = Date.now();
   c = c || {};
   if (sec === 'upd') {
-    c.upd = Object.assign({}, c.upd || {}, { version: '', url: '', notes: [], forced: false, push: 0 });
+    c.upd = Object.assign({}, c.upd || {}, { on: false, version: '', url: '', notes: [], forced: false, push: 0 });
     c.upd.id = now;
   } else if (sec === 'not') {
     c.notice = { text: '', button: '我知道了', forced: false, action: '', id: now };
@@ -1048,7 +1317,7 @@ function blankSec(c, sec){
 
 
 function clearSec(sec){
-  if (sec === 'upd') { $('u_ver').value=''; $('u_url').value=''; $('u_notes').value=''; $('u_forced').checked=false; if ($('u_mode')) $('u_mode').value='repo'; if ($('u_repo')) $('u_repo').value=''; }
+  if (sec === 'upd') { if ($('u_on')) $('u_on').checked=false; $('u_ver').value=''; $('u_url').value=''; $('u_notes').value=''; $('u_forced').checked=false; if ($('u_mode')) $('u_mode').value='repo'; if ($('u_repo')) $('u_repo').value='Sian-GHB/skydown-apk'; }
   else if (sec === 'not') { $('n_text').value=''; $('n_btn').value=''; $('n_force').checked=false; }
   else if (sec === 'dis') { $('d_msg').value=''; $('d_on').checked=false; $('kill').checked=false; }
   else if (sec === 'isl') { $('i_on').checked=false; $('i_title').value=''; $('i_msg').value=''; $('i_interval').value=''; $('i_kind').value='info'; }
@@ -1065,6 +1334,7 @@ async function syncSec(sec){
   catch(e){ log('err','同步失败：云端内容解码失败 ' + e.message); return; }
   cfg = c;
   if (sec === 'upd') {
+    if ($('u_on')) $('u_on').checked = !!(c.upd && c.upd.on);
     $('u_ver').value = c.upd && c.upd.version || '';
     $('u_url').value = c.upd && c.upd.url || '';
     $('u_notes').value = (c.upd && c.upd.notes || []).join('\n');
