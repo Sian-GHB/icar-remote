@@ -160,6 +160,15 @@
  .rview pre{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0;padding:8px;border-radius:8px;
    background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.12);font:11px ui-monospace,Menlo,monospace;color:#b9c8db}
  .rview .rvhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px;color:#e6eefc}
+ details.fold{margin:10px 0 4px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.04)}
+ details.fold>summary{cursor:pointer;padding:10px 12px;font-size:12.5px;font-weight:600;color:#cfdcf0;list-style:none}
+ details.fold>summary::-webkit-details-marker{display:none}
+ details.fold>summary::before{content:'▸ ';color:#8fa2bd}
+ details.fold[open]>summary::before{content:'▾ '}
+ .foldbox{padding:0 12px 12px}
+ .apkprog{margin-top:8px}
+ .apkbar{height:8px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}
+ .apkbar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#7fd8ff,#c8f0ff);transition:width .2s}
  .fbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
  .fbar button{flex:1;min-width:96px;padding:9px 10px;font-size:12.5px;border-radius:10px}
  .hhid{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -390,6 +399,22 @@
     <option value="link">自定义链接（网盘分享页等）</option>
   </select>
   <label>安装包仓库（默认仓库，形如 Sian-GHB/skydown-apk）</label><input id="u_repo" value="Sian-GHB/skydown-apk" placeholder="Sian-GHB/skydown-apk">
+  <details class="fold" id="apkFold">
+    <summary>新包上传（点开：选本地 APK 传进安装包仓的 release）</summary>
+    <div class="foldbox">
+      <p class="tip" style="margin-top:0">选一个本地 .apk，会传到上面的「安装包仓库」的 <b>release</b> 里（tag 用下面填的版本号，填 <code>2.0.0</code> 就是 <code>v2.0.0</code>）。同名附件会被新包替换掉。</p>
+      <label>上传用的版本号（tag）</label>
+      <input id="apk_ver" placeholder="跟上面新版本号一致，例如 2.0.0">
+      <div class="row" style="margin-top:8px">
+        <button class="small" type="button" id="apkPick">选择本地 APK 并上传</button>
+      </div>
+      <div class="apkprog" id="apkProg" style="display:none">
+        <div class="apkbar"><i id="apkBar"></i></div>
+        <div class="tip" id="apkProgTxt">准备中…</div>
+      </div>
+      <div class="state" id="apkState">还没上传。点「选择本地 APK 并上传」。</div>
+    </div>
+  </details>
   <label>更新跳转链接（选择自定义链接时填；选默认仓库可留空）</label><input id="u_url" placeholder="https://pan.baidu.com/s/...">
   <label>更新说明（一行一条）</label><textarea id="u_notes" placeholder="修复已知问题"></textarea>
   <label class="switch"><input type="checkbox" id="u_forced"><span class="sw-track"></span><span class="sw-txt">强制更新<span class="sw-sub">不更新不能用</span></span></label>
@@ -622,6 +647,54 @@ async function gh(method, path, bodyObj, tok, label, repoOverride){
   }
   return { ok:true, status:r.status, json, text };
 }
+
+/* ---------- 新包上传（更新页折叠区）：选本地 APK → 安装包仓 release 附件 ---------- */
+(function apkUploader(){
+  var pick = $('apkPick'), st = $('apkState'), prog = $('apkProg'), bar = $('apkBar'), ptx = $('apkProgTxt'), verIn = $('apk_ver');
+  if (!pick) return;
+  function say(msg, cls){ if (st) { st.textContent = msg; st.className = 'state' + (cls ? ' ' + cls : ''); } }
+  function setP(done, total){
+    if (!prog) return;
+    prog.style.display = 'block';
+    var p = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+    if (bar) bar.style.width = p + '%';
+    if (ptx) ptx.textContent = '已上传 ' + (done / 1048576).toFixed(1) + 'MB / ' + (total / 1048576).toFixed(1) + 'MB · ' + p + '%';
+  }
+  pick.onclick = function(){
+    var repo = ($('u_repo') && $('u_repo').value.trim()) || 'Sian-GHB/skydown-apk';
+    var tok = $('tok').value.trim();
+    var ver = (verIn && verIn.value.trim()) || ($('u_ver') && $('u_ver').value.trim()) || '';
+    if (!tok) { say('先在上面「连接 GitHub」填好 Token', 'bad'); return; }
+    if (!ver) { say('先在折叠区里填上传用的版本号（tag）', 'bad'); return; }
+    if (!window.AdminApp || !window.AdminApp.pickApkUpload) { say('这个页面不是 APK 里打开的（没有原生上传能力），请用「iCar 管理台.apk」', 'bad'); return; }
+    say('打开系统文件选择器，选一个 .apk…');
+    setP(0, 0);
+    try { window.AdminApp.pickApkUpload(repo, tok, ver); } catch (e) { say('调不起原生上传：' + e.message, 'bad'); }
+  };
+  window.__apkUpdCb = function(a, b, c){
+    try {
+      if (a === 'p') { setP(b || 0, c || 0); return; }
+      if (a === true) {
+        say('上传成功 ✓ 安装包已进 release', 'ok');
+        try {
+          var j = JSON.parse(b || '{}');
+          if (j.dl) {
+            // 传完把新直链填进当前表单元数据（保存到本地上传更新区时会带上去）
+            cfg = cfg || {}; cfg.upd = cfg.upd || {};
+            cfg.upd.dl = j.dl; cfg.upd.tag = j.tag; cfg.upd.asset = j.asset; cfg.upd.size = j.size;
+            var h = $('u_dlhint'); if (h) h.textContent = '当前直链：' + j.dl;
+          }
+          if (ptx) ptx.textContent = '上传完成 ✓';
+          if (bar) bar.style.width = '100%';
+          log('ok', '新包上传成功：' + (j.tag || '') + ' / ' + (j.asset || ''));
+        } catch (e2) {}
+      } else {
+        say('上传失败：' + String(b || '未知错误'), 'bad');
+        if (ptx) ptx.textContent = '上传失败';
+      }
+    } catch (e) {}
+  };
+})();
 
 /* ---------- 版本同步：读公开仓 version.json / latest release，提示下一版 ---------- */
 function nextVer(v){
@@ -1104,8 +1177,13 @@ function collect(){
   const c = JSON.parse(JSON.stringify(cfg || {}));
   const notes = $('u_notes').value.split('\n').map(s=>s.trim()).filter(Boolean);
   c.v = $('u_ver').value.trim() || c.v || '1.0.83';
+  var _keepDl = (cfg && cfg.upd && cfg.upd.dl) || '';
+  var _keepTag = (cfg && cfg.upd && cfg.upd.tag) || '';
+  var _keepAsset = (cfg && cfg.upd && cfg.upd.asset) || '';
+  var _keepSize = (cfg && cfg.upd && cfg.upd.size) || 0;
   c.upd = Object.assign({}, c.upd || {}, { version: $('u_ver').value.trim() || c.v,
     on: !!($('u_on') && $('u_on').checked), url: $('u_url').value.trim(),
+    dl: _keepDl, tag: _keepTag, asset: _keepAsset, size: _keepSize,
     mode: ($('u_mode') && $('u_mode').value) || 'repo',
     repo: (($('u_repo') && $('u_repo').value.trim()) || 'Sian-GHB/skydown-apk'),
     forced: $('u_forced').checked, notes: notes.length?notes:['修复已知问题'] });
@@ -1202,7 +1280,7 @@ async function upload(reason, extraLog, sec){
   // 默认仓库模式：问安装包仓库要「最新 release 的附件直链」，写进 upd.dl，客户端直接用它下。
   // 这样版本号只是说明文字（填 1 也能下），不会拼出不存在的地址。
   try {
-    if (c.upd && (c.upd.mode || 'repo') === 'repo') {
+    if (c.upd && (c.upd.mode || 'repo') === 'repo' && !c.upd.dl) {
       var rp = c.upd.repo || 'Sian-GHB/skydown-apk';
       var gr = await gh('GET', '/repos/' + rp + '/releases/latest', null, tok, '读安装包仓最新 release');
       var rel = gr.ok ? gr.json : null;
