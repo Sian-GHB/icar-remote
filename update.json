@@ -5,9 +5,9 @@
     "url": "",
     "forced": false,
     "notes": [
-      "测试"
+      "修复已知问题"
     ],
-    "id": 1798853841705
+    "id": 1798853849652
   },
   "notice": {
     "text": "",
@@ -46,5 +46,5 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "nOXPf5G26zBPjSBqSyvPqxvRusryRkzrllWNSfm4u3HENDBAybL0fi6KzmQwGnF6j2/6aUxdvn+poJ2CnL1OmuqfMULm42VrxeF5E8Z7Xw5Yidao+yrffeu4q6/n6VtoqcXNwKQCdWnzRjY6IQ6bTs3rR5Zm8kwKTPp4BC9P3vaWKjwg/vKRRfPN1n+V4LT0hwpHhBX/RvBqLYHrjCZh38Q7iLH9Vbhq6WZM07FnepcNTxxMrXHb11VLpJtq5d2A8cONfacSz96YK7W/kN9XWv9qEj21WJxPn0WKPaKpcv0VZG/yxE0myBuoVxpZFmSQMD886g9Hbqkek3CVgojL+A=="
+  "sig": "k32Azo7nBdpEmeaUjG3ufP5wjH7FCMYQ9Kfs+nfLxCg3yxASaPObHDSXJBVd95r4cxKTU3QNbajq5MZISbbg5jlR72yeU7PwjKRSQ+IL3zfehvKtCiRmh3sNcdthnywIKvKKLUXtv6+VjVvU6X1XO0WYOVcDSQf+JCryrideq0CLF/H6vhZWAh5oljg9MweCFwIuB1F4ShQ8Y43oPtP/zmetoQQOdg2zueHBNDLLbCSlds1KX97vAREHr5qnlzg4KMpj9G8B7A2APE1zTAydbVwh+rDep2p4s0KdJXPmt57z6MSXpfdSj8pvWrYxuD2x6NeKD5jHjBeXN7DUcgXjfg=="
 }
