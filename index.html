@@ -141,6 +141,21 @@
  .rf.ink{border-color:rgba(120,220,255,.65);box-shadow:0 0 0 2px rgba(120,220,255,.25) inset;animation:rfInk 1.2s ease-in-out infinite}
  @keyframes rfInk{0%,100%{background:rgba(120,220,255,.10)}50%{background:rgba(120,220,255,.22)}}
  .rf .sz{color:#7d8ea6;font-size:10.5px;flex:none}
+ .rfname{display:flex;flex-direction:column;gap:2px;min-width:0;align-items:flex-start}
+ .rfnote{font-size:10px;color:#7d8ea6;font-family:inherit;line-height:1.35;word-break:break-word}
+ .rfcn{display:flex;flex-direction:column;gap:2px}
+ .imp{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;font-size:9.5px;
+   background:rgba(120,170,255,.18);color:#a9c8ff;border:1px solid rgba(120,170,255,.35);vertical-align:1px}
+ .imp.hi{background:rgba(255,120,120,.18);color:#ffb3b3;border-color:rgba(255,120,120,.45)}
+ .imp.lo{background:rgba(255,255,255,.08);color:#8fa2bd;border-color:rgba(255,255,255,.18)}
+ .rhowto{font-size:10.5px;color:#9fb0cc;line-height:1.5;padding:7px 9px;border-radius:9px;
+   background:rgba(120,170,255,.10);border:1px solid rgba(120,170,255,.25);margin-bottom:6px}
+ .rdocmask{position:fixed;inset:0;z-index:320;display:none;background:rgba(3,6,12,.6)}
+ .rdocmask.show{display:flex;align-items:center;justify-content:center}
+ .rdoc{width:min(90vw,420px);border-radius:14px;border:1px solid rgba(255,255,255,.2);background:#0a0f1c;padding:14px;
+   box-shadow:0 20px 50px rgba(0,0,0,.7);font-size:12px;color:#cfdcf0;line-height:1.65}
+ .rdoc h4{margin:0 0 8px;font-size:13px;color:#eef3ff;word-break:break-all}
+ .rdoc .k{color:#8fa2bd}
  .rview{flex:1;display:flex;flex-direction:column;min-height:0}
  .rview pre{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0;padding:8px;border-radius:8px;
    background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.12);font:11px ui-monospace,Menlo,monospace;color:#b9c8db}
@@ -344,6 +359,9 @@
     <div class="rpathbar" id="rsPath">/</div>
     <div class="rlist" id="rsList"></div>
     <div class="rview" id="rsView" style="display:none"></div>
+  </div>
+  <div class="rdocmask" id="rdocMask"><div class="rdoc" id="rdocBox"></div></div>
+  <div style="display:none">
   </div>
 </div>
 <h1 style="display:none">iCar Remote 远程管理台</h1>
@@ -785,6 +803,36 @@ function syncCloudVer(){
     var files = [];          // [{path, sha, size}]
     var curDir = '';
     var LV_NAME = ['正常','提示','关注','警告','高危','异常','紧急'];
+    // 每个文件的用途（小白版）：[一句话作用, 谁看/重要性]  重要性 3=核心 2=有用 1=备份/可忽略
+    var DOC = {
+      'remote.dat': ['软件配置本体（签名+加密）。版本、公告、停用、星空岛、更新开关全在这里，改它＝改软件行为', 3],
+      'update.json': ['同 remote.dat 的明文备份（人看的，客户端不读它）', 1],
+      'version.json': ['线上版本号（管理台顶部「云端版本」读这个）', 2],
+      'admin.html': ['管理台页面源码（你正在用的这个界面的网页文件，改了没用，要用 APK）', 1],
+      'index.html': ['admin.html 的副本（GitHub Pages 要它当首页）', 1],
+      'README.md': ['仓库说明文字', 1],
+      '.nojekyll': ['让 GitHub Pages 按原样发布、不做 Jekyll 处理的空标记文件', 1],
+    };
+    var DIRDOC = {
+      'feedback': ['用户提交的问题反馈（私有库里，一条一个 json）', 3],
+      'metrics': ['用户云端操作日志（私有库，一个手机号一个文件）', 3],
+    };
+    function docOf(path){
+      if (DOC[path]) return DOC[path];
+      // 按后缀/目录猜
+      var base = path.split('/').pop();
+      if (base === '.gitkeep') return ['占位空文件（让空目录能提交），可忽略', 1];
+      if (/\.json$/.test(base)) return ['数据文件（JSON）。点开能直接看内容', 2];
+      if (/\.(js|css)$/.test(base)) return ['脚本/样式文件', 1];
+      if (/\.(png|jpg|jpeg|webp|gif)$/i.test(base)) return ['图片素材', 1];
+      if (/\.md$/i.test(base)) return ['说明文档', 1];
+      return ['其他文件', 1];
+    }
+    function impTag(level){
+      return level >= 3 ? '<span class="imp hi">核心</span>'
+           : level === 2 ? '<span class="imp">有用</span>'
+           : '<span class="imp lo">可忽略</span>';
+    }
 
     function tokv(){ return $('tok').value.trim(); }
     function repo(){ return ($('repo').value.trim() || 'Sian-GHB/nb5k-cfg'); }
@@ -819,17 +867,25 @@ function syncCloudVer(){
         if (i >= 0) dirs[rest.slice(0, i)] = true;
         else items.push(f);
       });
-      var html = '';
+      var html = '<div class="rhowto">怎么看：<b>标签</b>＝这个文件干啥的（点文件看内容）；<b>长按标签</b>＝详细解释；'
+        + '<span class="imp hi">核心</span> 改了会影响软件，<span class="imp">有用</span> 常看，<span class="imp lo">可忽略</span> 别管它。</div>';
       if (curDir) html += '<button class="rf dir" data-up="1"><span>../ 返回上一级</span></button>';
       Object.keys(dirs).sort().forEach(function(d){
-        html += '<button class="rf dir" data-dir="' + esc(prefix + d) + '"><span>' + esc(d) + '/</span><span class="sz">目录</span></button>';
+        var dd = DIRDOC[prefix + d] || DIRDOC[d];
+        var sub = dd ? ('<span class="rfnote">' + esc(dd[0]) + '</span>') : '';
+        html += '<button class="rf dir" data-dir="' + esc(prefix + d) + '"><span>' + esc(d) + '/'
+          + (dd ? impTag(dd[1]) : '') + '<span class="rfcn">' + sub + '</span></span>'
+          + '<span class="sz">目录</span></button>';
       });
       items.sort(function(a,b){ return a.path.localeCompare(b.path); }).forEach(function(f){
         var nm = f.path.slice(prefix.length);
-        html += '<button class="rf" data-file="' + esc(f.path) + '" data-size="' + (f.size || 0) + '">'
-          + '<span>' + esc(nm) + '</span><span class="sz">' + fmtSize(f.size) + '</span></button>';
+        var d = docOf(f.path);
+        html += '<button class="rf" data-file="' + esc(f.path) + '" data-size="' + (f.size || 0) + '" data-doc="' + esc(d[0]) + '">'
+          + '<span class="rfname">' + esc(nm) + impTag(d[1])
+          + '<span class="rfnote">' + esc(d[0]) + '</span></span>'
+          + '<span class="sz">' + fmtSize(f.size) + '</span></button>';
       });
-      if (!html) html = '<p class="mini" style="color:#8fa2bd">这个目录是空的</p>';
+      if (!html) html += '<p class="mini" style="color:#8fa2bd">这个目录是空的</p>';
       list.innerHTML = html;
       Array.prototype.forEach.call(list.querySelectorAll('.rf'), function(el){
         el.onclick = function(){
@@ -839,10 +895,50 @@ function syncCloudVer(){
           var fp = el.getAttribute('data-file');
           if (fp) openFile(fp, el);
         };
+        // 长按文件行 / 标签 → 弹详细解释（小白提示）
+        var fp2 = el.getAttribute('data-file');
+        if (fp2) {
+          var hold = 0;
+          var startHold = function(){ hold = setTimeout(function(){ showDoc(fp2); }, 520); };
+          var cancelHold = function(){ if (hold) { clearTimeout(hold); hold = 0; } };
+          el.addEventListener('pointerdown', startHold);
+          el.addEventListener('pointerup', cancelHold);
+          el.addEventListener('pointerleave', cancelHold);
+          el.addEventListener('pointercancel', cancelHold);
+          el.addEventListener('contextmenu', function(e){ e.preventDefault(); showDoc(fp2); });
+        }
+
       });
     }
 
     function fmtSize(n){ n = n || 0; return n < 1024 ? (n + ' B') : n < 1048576 ? ((n/1024).toFixed(1) + ' KB') : ((n/1048576).toFixed(2) + ' MB'); }
+
+    // 长按 → 详细解释这份文件是干嘛的、小白该看哪里
+    function showDoc(path){
+      var d = docOf(path);
+      var mask = $('rdocMask'), box = $('rdocBox');
+      if (!mask || !box) return;
+      var nm = path.split('/').pop();
+      var extra = '';
+      if (path === 'remote.dat') extra = '这是软件真正读的配置。界面上改完点「上传本区」后，管理台自动签名改写它，不用手改。';
+      else if (path === 'version.json') extra = '管理台顶部「云端版本」就显示这个数字，更新页版本框会自动预填下一个号。';
+      else if (path === 'update.json') extra = '人看的备份，客户端不读它；内容跟 remote.dat 一致。';
+      else if (path === 'admin.html' || path === 'index.html') extra = '你正在用的管理台界面本身。要改界面得改源码重新打包 APK，直接改这个没用。';
+      else if (path === 'feedback' || path.indexOf('feedback/') === 0) extra = '用户提交的反馈，一条一个 json，管理台「8. 问题反馈」里看。';
+      else if (path === 'metrics' || path.indexOf('metrics/') === 0) extra = '云端操作日志，一个手机号一个 json，管理台「7. 软件监控」里看。';
+      else if (path === '.gitkeep') extra = 'Git 不能提交空目录，这个占位用的，删了也没关系。';
+      else extra = '点开能看纯文本内容（二进制文件会是乱码，正常）。';
+      box.innerHTML = '<h4>' + esc(path) + '</h4>'
+        + '<div><span class="k">干啥用的：</span>' + esc(d[0]) + '</div>'
+        + '<div style="margin-top:6px"><span class="k">重要性：</span>'
+        + (d[1] >= 3 ? '核心（改了会影响软件，别乱动）' : d[1] === 2 ? '有用（经常看）' : '可忽略（不用管）') + '</div>'
+        + '<div style="margin-top:6px"><span class="k">提示：</span>' + esc(extra) + '</div>'
+        + '<div style="margin-top:10px;text-align:right"><button class="ghost small" id="rdocClose">知道了</button></div>';
+      mask.classList.add('show');
+      var c = $('rdocClose');
+      if (c) c.onclick = function(){ mask.classList.remove('show'); };
+      mask.onclick = function(e){ if (e.target === mask) mask.classList.remove('show'); };
+    }
 
     async function openFile(path, rowEl){
       list.style.display = 'none';
