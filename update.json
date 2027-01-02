@@ -3,11 +3,11 @@
   "upd": {
     "version": "1.1",
     "url": "",
-    "forced": false,
+    "forced": true,
     "notes": [
       "测试"
     ],
-    "id": 1798853788401
+    "id": 1798853816770
   },
   "notice": {
     "text": "",
@@ -46,5 +46,5 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "Yuh1Jb+6IbshwpoNZSP+uKc6KR7hGWQHH8a0L1QHToX2e7KmyCwaTmJdsiLzzO51uq2eJvchGYwH9H2yRL4+lT8a8wNeW7b54EUF+NzGrZHld+/p02pwl/ENx46qd40tdaH9UuPx7/pFCqcvyq6mTF0jRslMB1eyEHdJkJvOsRHUnXUUJCE0v4UqygwgUGYdqxLvX/uF6aVBMbIjLGQdYw+L65ShVJ6LOQuwinzv30YXP7iNiCdom6oSvSBTmPlDXC8nbQw/MRMyG22Sj7omSXr/22T1b5Bn/nHlUgXfWGDRgBxEJCJM9CJrzlcvgdUHCASiKtt28KU3IGSUxYmajg=="
+  "sig": "kGHP9VgxzCubcL3XPnUGSQJAeiqsOODVpTRKUVvPSMp2/QWKe51dSeykOs9l18l6VOSSyuq97dh7y5qHWYon2aur7yfdov+BgEjeuhDNxMVbXrjaivAzgvzPMiebC60Swoin+YdbagO6J7p9f3borm2/AIBs6Fcu7SiBHkf/lHNQmTEKARObEKApNAgsqhtohro8O+bURoKkXUAjETMpe2ehXeGx5NZMR40JsECdhEW5QUV7NmEbE50Y2k6qrpNZd1gD+14W2S3cnw3hG2ARRm1NfBh+BhOGz2kGp1o0Rcr6Xf+RXBiriFBpTnv2yB1paR4v/9shk/LpbcFfApF3rA=="
 }
