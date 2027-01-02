@@ -23,7 +23,7 @@
     "on": true,
     "title": "通知",
     "msg": "例行维护",
-    "amount": 30,
+    "amount": 1,
     "unit": "sec",
     "kind": "err"
   },
@@ -44,5 +44,5 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "FX9QrF6o5uWSiEFUfkfLQX/9+MZXv3xQp0NpgWgya9CtLsKDF7NYn0lwvX9DmYfXeFow+Z1jDgvWaHHp9doeBi6lXmH6jjwUdAvMNWD+gIpYB7XFuqlzI5+OTbXgIW1bgmaDA7FIMMgza4proR6i87AIlOl/Cy0HVTF0lGG5cMlWxlmcFSSsXwLw5iHBWIFs0GhuCbWAhipzQcvcgu0CTLJC8AXir48YjW17nIdMCj4Gddu0CiTn2yazEMsUO3zKd/2FPClMlZ+NY0w55CjC5atZBq+VoZit7oDCKc9VA0SBUYiMeYGDSHCCSaa+d3DuJLO0z9ab7J+X9R0StWXmXQ=="
+  "sig": "b8caIxYW5dkkKUn5Uebf3363KeNmqaAFub+Up6zjKPWFdZUTPZSv1EYvqh8v0gHM5REXjItY6nhr1wfA2fpAO38KJbDE2mYHuIQtgS34q6+G1PLA3ci9E/PFK/pVXVEy2sOpFk2G2k1R5FH+FbBiLgBRdxI+EM1PladghDe693ohfw3bDsVzNEsM2EHdtQA878wpHBGSvkWlvEfLcKkyH8gEKnsTj0nr5NJIQ4g3tTT59pYwfHUtb+HBEcJgUgRM65G4qsBSU0YfzsXDuco60sORUt9hBQKHl37QuSoueFnMRMXmiBKggW85NKgiuF5I8KULGdYJ4pvTiY8RDezI3w=="
 }
