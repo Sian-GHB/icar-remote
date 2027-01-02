@@ -51,12 +51,32 @@
  .tb-title{font-size:14px;font-weight:700;color:#eef3ff}
  .tb-ver{font-size:11px;color:#8fa2bd;font-family:ui-monospace,Menlo,monospace}
  .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
- .monchip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.24);
-   background:rgba(255,255,255,.08);color:#dbe6f7;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
- .monchip i{width:8px;height:8px;border-radius:50%;background:#6b7a90;display:block;flex:none}
- .monchip.ok i{background:#4be27d;box-shadow:0 0 8px rgba(75,226,125,.9)}
- .monchip.warn i{background:#ffc24a;box-shadow:0 0 8px rgba(255,194,74,.9)}
- .monchip.bad i{background:#ff5a5a;box-shadow:0 0 8px rgba(255,90,90,.9)}
+ .monchip{position:sticky;top:8px;z-index:130;display:inline-flex;align-items:center;gap:8px;margin-left:auto;
+   padding:6px 12px 6px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);
+   background:rgba(10,14,26,.92);backdrop-filter:blur(14px) saturate(160%);
+   box-shadow:0 6px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.16);
+   font:inherit;font-size:11.5px;font-weight:650;color:#dbe6f7;cursor:pointer;
+   transition:transform .12s ease,box-shadow .2s ease,border-color .2s ease;float:right}
+ .monchip:active{transform:scale(.96)}
+ .monled{width:9px;height:9px;border-radius:50%;flex:none;display:block;background:#4be27d;box-shadow:0 0 8px rgba(75,226,125,.95)}
+ .montxt{letter-spacing:.2px;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+ .monlv{font-size:10px;opacity:.72;font-family:ui-monospace,Menlo,monospace}
+ /* 6 级预警：0 绿常亮 / 1 蓝常亮 / 2 蓝呼吸 / 3 黄常亮 / 4 黄呼吸 / 5 红常亮 / 6 红呼吸 */
+ .monchip[data-lv="0"] .monled{background:#4be27d;box-shadow:0 0 9px rgba(75,226,125,.95)}
+ .monchip[data-lv="0"]{border-color:rgba(75,226,125,.35)}
+ .monchip[data-lv="1"] .monled{background:#4fa8ff;box-shadow:0 0 9px rgba(79,168,255,.95)}
+ .monchip[data-lv="1"]{border-color:rgba(79,168,255,.4)}
+ .monchip[data-lv="2"] .monled{background:#4fa8ff;box-shadow:0 0 9px rgba(79,168,255,.95);animation:monBreath 2.2s ease-in-out infinite}
+ .monchip[data-lv="2"]{border-color:rgba(79,168,255,.4)}
+ .monchip[data-lv="3"] .monled{background:#ffc24a;box-shadow:0 0 9px rgba(255,194,74,.95)}
+ .monchip[data-lv="3"]{border-color:rgba(255,194,74,.45)}
+ .monchip[data-lv="4"] .monled{background:#ffc24a;box-shadow:0 0 9px rgba(255,194,74,.95);animation:monBreath 1.6s ease-in-out infinite}
+ .monchip[data-lv="4"]{border-color:rgba(255,194,74,.45)}
+ .monchip[data-lv="5"] .monled{background:#ff5a5a;box-shadow:0 0 10px rgba(255,90,90,1)}
+ .monchip[data-lv="5"]{border-color:rgba(255,90,90,.5)}
+ .monchip[data-lv="6"] .monled{background:#ff5a5a;box-shadow:0 0 10px rgba(255,90,90,1);animation:monBreath 1.0s ease-in-out infinite}
+ .monchip[data-lv="6"]{border-color:rgba(255,90,90,.5)}
+ @keyframes monBreath{0%,100%{opacity:.34;transform:scale(.86)}50%{opacity:1;transform:scale(1.06)}}
  .monpanel{margin:0 0 12px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:12px}
  .monpanel h4{margin:0 0 8px;font-size:12.5px;color:#9fb0cc;font-weight:600}
  .monstat{display:flex;gap:10px}
@@ -263,10 +283,11 @@
     <div class="tb-title">iCar Remote 管理台</div>
     <div class="tb-ver" id="tbVer">版本 —</div>
   </div>
-  <div class="tb-right">
-    <button id="monChip" class="monchip" type="button"><i id="monDot"></i><span id="monTxt">仓库监控 · 未查</span></button>
-    <button id="monUpd" class="ghost small" type="button">检查更新</button>
-  </div>
+  <button id="monChip" class="monchip" type="button" data-lv="0">
+    <i id="monDot" class="monled"></i>
+    <span class="montxt" id="monTxt">巡守中</span>
+    <span class="monlv" id="monLv">L0</span>
+  </button>
 </div>
 <div id="monPanel" class="monpanel" style="display:none"></div>
 <h1 style="display:none">iCar Remote 远程管理台</h1>
@@ -571,9 +592,7 @@ function syncCloudVer(){
     try { localStorage.setItem(EV_KEEP, JSON.stringify(evs)); } catch (e) {}
   }
   function paint(){
-    var chip = $('monChip'), dot = $('monDot'), txt = $('monTxt'), panel = $('monPanel');
-    if (txt) txt.textContent = '仓库监控 · ' + (lastAt ? new Date(lastAt).toLocaleTimeString() : '未查');
-    if (chip) chip.className = 'monchip ' + (chip && chip.getAttribute('data-state') || '');
+    var panel = $('monPanel');
     if (panel) {
       var html = '<h4>安全监控 · 最近事件</h4>';
       if (!evs.length) html += '<div class="monev"><span class="t">—</span><span class="m">还没有事件，点「仓库监控」跑一次</span></div>';
@@ -585,7 +604,27 @@ function syncCloudVer(){
       panel.innerHTML = html;
     }
   }
-  function setState(st){ var chip=$('monChip'); if (chip) chip.setAttribute('data-state', st); paint(); }
+  /* 6 级预警：0=正常(绿常亮) 1=提示(蓝常亮) 2=关注(蓝呼吸) 3=警告(黄常亮) 4=高危(黄呼吸) 5=异常(红常亮) 6=紧急(红呼吸) */
+  var LV = [
+    { n: 0, name: '正常', txt: '一切正常' },
+    { n: 1, name: '提示', txt: '有微调' },
+    { n: 2, name: '关注', txt: '有变动' },
+    { n: 3, name: '警告', txt: '留意异常' },
+    { n: 4, name: '高危', txt: '需人工核对' },
+    { n: 5, name: '异常', txt: '发现篡改迹象' },
+    { n: 6, name: '紧急', txt: '立即处置' }
+  ];
+  var curLv = -1;
+  function setState(lv, desc){
+    if (typeof lv === 'string') lv = (lv === 'ok' ? 0 : lv === 'warn' ? 3 : 6);
+    lv = Math.max(0, Math.min(6, parseInt(lv, 10) || 0));
+    curLv = lv;
+    var chip = $('monChip');
+    if (chip) chip.setAttribute('data-lv', String(lv));
+    var t = $('monTxt'); if (t) t.textContent = desc || LV[lv].txt;
+    var n = $('monLv'); if (n) n.textContent = 'L' + lv;
+    paint();
+  }
 
   async function run(){
     var repo = ($('repo').value.trim() || 'Sian-GHB/icar-remote'), tok = $('tok').value.trim();
@@ -602,6 +641,8 @@ function syncCloudVer(){
       var assets = {};
       if (rel && rel.assets) rel.assets.forEach(function(a){ assets[a.name] = a.size + ':' + (a.id || ''); });
 
+      var worst = 0;
+      function bump(lv, desc){ if (lv > worst) { worst = lv; } setState(lv, desc); }
       if (snap) {
         var added = [], gone = [], changed = [];
         Object.keys(m).forEach(function(k){ if (!(k in snap.files)) added.push(k); else if (snap.files[k] !== m[k]) changed.push(k); });
@@ -612,19 +653,19 @@ function syncCloudVer(){
           if (gone.length) parts.push('删除 ' + gone.length + '（' + gone.slice(0,3).join('，') + '）');
           if (changed.length) parts.push('改动 ' + changed.length + '（' + changed.slice(0,3).join('，') + '）');
           pushEv('warn', '仓库文件变化：' + parts.join('；'), now);
-          setState('warn');
-        } else setState('ok');
+          bump(2, '文件有变动');
+        }
         if (snap.commit && csha && snap.commit !== csha) {
           pushEv('warn', '新提交 ' + csha.slice(0,7) + ' · ' + cmsg, now);
-          setState('warn');
+          bump(1, '有新提交');
         }
         if (JSON.stringify(snap.assets||{}) !== JSON.stringify(assets)) {
           pushEv('warn', 'release 附件变化：' + (rel && rel.tag_name ? rel.tag_name : '?'), now);
-          setState('warn');
+          bump(4, '附件被换过');
         }
       } else {
         pushEv('ok', '已建立基线：' + Object.keys(m).length + ' 个文件 · 提交 ' + csha.slice(0,7), now);
-        setState('ok');
+        bump(0, '基线已建立');
       }
 
       // remote.dat 验签 + 镜像一致性
@@ -633,7 +674,7 @@ function syncCloudVer(){
         if (raw && raw.content) {
           var c = dec(atob(String(raw.content).replace(/\s+/g,'')), true);
           if (window.__cfgSig && window.__cfgSig.verifyObject(c, c.sig)) pushEv('ok', 'remote.dat 验签通过（v' + (c.v||'?') + '）', now);
-          else { pushEv('bad', 'remote.dat 验签失败：可能被改过', now); setState('bad'); }
+          else { pushEv('bad', 'remote.dat 验签失败：可能被改过', now); bump(5, '验签失败'); }
         }
       } catch (e) {}
       try {
@@ -642,20 +683,22 @@ function syncCloudVer(){
         var a = dec(jd, false), b = dec(gh, false);
         if (a && b) {
           if (JSON.stringify(a) === JSON.stringify(b)) pushEv('ok', '镜像一致（jsDelivr = GitHub）', now);
-          else { pushEv('warn', '镜像不同步：jsDelivr 与 GitHub 内容不一致', now); setState('warn'); }
+          else { pushEv('warn', '镜像不同步：jsDelivr 与 GitHub 内容不一致', now); bump(3, '镜像不同步'); }
         }
       } catch (e) {}
 
       snap = { files: m, commit: csha, assets: assets };
-      lastAt = now; saveSnap(); paint();
+      lastAt = now; saveSnap();
+      // 本轮没有任何异常 → 归零绿点
+      if (worst === 0) setState(0, lastAt ? ('正常 · ' + new Date(lastAt).toTimeString().slice(0,5)) : '一切正常');
+      paint();
     } catch (e) {
       pushEv('bad', '监控失败：' + e.message, now);
-      setState('bad'); paint();
+      setState(4, '监控读不到'); paint();
     }
   }
   window.__repoMonitorRun = run;
   if ($('monChip')) $('monChip').onclick = run;
-  if ($('monUpd')) $('monUpd').onclick = function(){ syncCloudVer(); run(); };
   loadSnap(); paint();
   setInterval(function(){ if (document.visibilityState === 'visible') { run(); syncCloudVer(); } }, 60000);
   setTimeout(function(){ run(); syncCloudVer(); }, 900);
