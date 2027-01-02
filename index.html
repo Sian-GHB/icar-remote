@@ -794,9 +794,14 @@ document.addEventListener('click', async function (ev) {
     out.innerHTML = '<p class="mini">读取中…</p>';
     log('info','读取 feedback/ 列表…');
     var r = await gh('GET', '/contents/feedback?ref=main&_t=' + Date.now(), null, tok(), '读 feedback', apiBase());
-    if (!r.ok) { out.innerHTML = '<p class="mini" style="color:#ff9b9b">读取失败（看上面日志）</p>'; return; }
+    if (!r.ok) { items = []; sel = {}; clearPreview('读取列表失败'); out.innerHTML = '<p class="mini" style="color:#ff9b9b">读取失败（看上面日志）</p>'; return; }
     items = (Array.isArray(r.json) ? r.json : []).filter(function(x){ return /\.json$/i.test(x.name); });
-    if (!items.length) { out.innerHTML = '<p class="mini">还没有人提交反馈。</p>'; log('warn','feedback/ 里没有 .json 文件'); return; }
+    if (previewName) {
+      var stillThere = false;
+      for (var i2 = 0; i2 < items.length; i2++) { if (items[i2].name === previewName) { stillThere = true; break; } }
+      if (!stillThere) clearPreview('文件已不在仓库里');
+    }
+    if (!items.length) { out.innerHTML = '<p class="mini">还没有人提交反馈。</p>'; sel = {}; clearPreview('列表已空'); log('warn','feedback/ 里没有 .json 文件'); return; }
     log('ok','读到 ' + items.length + ' 条反馈');
     sel = {}; multi = false;
     out.innerHTML = items.map(function(it, i){
@@ -832,21 +837,58 @@ document.addEventListener('click', async function (ev) {
     log('info','已选 ' + Object.keys(sel).length + ' 条');
   }
 
+  // 取一条反馈的正文文本：GitHub contents API 对 >1MB 的文件只给 size 不给 content，
+  // 所以统一走 Accept: raw 直接取字节；失败再退回 JSON+base64 的老路。
+  async function fbRaw(name){
+    var rp = apiBase();
+    var url = 'https://api.github.com/repos/' + rp + '/contents/feedback/' + encodeURIComponent(name) + '?ref=main&_t=' + Date.now();
+    try {
+      var r = await fetch(url, { headers: { 'Accept': 'application/vnd.github.raw', 'Authorization': 'Bearer ' + tok() }, cache: 'no-store' });
+      if (r.ok) {
+        var t = await r.text();
+        if (t && t.length > 1) return { ok: true, text: t };
+      } else if (r.status === 404) {
+        return { ok: false, status: 404, msg: '仓库里已经没有这个文件了（404）' };
+      }
+    } catch (e) {}
+    // 退路：老接口（<1MB 时 content 有值）
+    var g = await gh('GET', '/contents/feedback/' + encodeURIComponent(name) + '?ref=main', null, tok(), '读反馈详情', apiBase());
+    if (!g.ok || !g.json) return { ok: false, status: g.status || 0, msg: (g && g.msg) || '读取失败' };
+    if (!g.json.content) return { ok: false, status: 0, msg: '文件超过 1MB，接口没给正文（已改用 raw 仍失败）' };
+    try { return { ok: true, text: decodeURIComponent(escape(atob(String(g.json.content).replace(/\s+/g, '')))) }; }
+    catch (e) { return { ok: false, status: 0, msg: '内容解码失败' }; }
+  }
+
+  var previewName = '';   // 当前预览的是哪个文件（删除/刷新后要清掉旧预览）
+  window.__fbPreviewClosed = function () { previewName = ''; };
+  function clearPreview(reason){
+    var box = $('fbPreview');
+    if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+    previewName = '';
+    if (reason) log('info','预览已收起：' + reason);
+  }
   async function preview(it){
+    previewName = it && it.name ? String(it.name) : '';
     log('info','预览 ' + it.name);
-    var r = await gh('GET', '/contents/feedback/' + encodeURIComponent(it.name) + '?ref=main', null, tok(), '读反馈详情', apiBase());
-    if (!r.ok || !r.json || !r.json.content) return;
+    var fr2 = await fbRaw(it.name);
+    if (!fr2.ok) {
+      log('err','读取失败：' + (fr2.msg || ('HTTP ' + fr2.status)));
+      if (fr2.status === 404) { previewName = ''; clearPreview('文件已不在仓库里'); }
+      return;
+    }
     var j;
-    try { j = JSON.parse(decodeURIComponent(escape(atob(String(r.json.content).replace(/\s+/g,''))))); }
+    try { j = JSON.parse(fr2.text); }
     catch(e){ log('err','反馈内容解析失败：' + e.message); return; }
     var box = $('fbPreview');
     box.style.display = 'block';
-    box.innerHTML = '<b>问题描述：</b>' + (j.desc || '(无)')
+    box.innerHTML = '<div style="text-align:right"><button class="ghost small" onclick="document.getElementById(\'fbPreview\').style.display=\'none\';window.__fbPreviewClosed&&window.__fbPreviewClosed()">关闭预览</button></div>'
+      + '<b>问题描述：</b>' + (j.desc || '(无)')
       + '<br><b>联系方式：</b>' + (j.contact || '(未填)')
       + '<br><b>时间：</b>' + (j.at ? new Date(j.at).toLocaleString() : '?')
       + '<br><b>版本 / 机型：</b>' + (j.appVer || '?') + ' / ' + (j.device || '?') + ' Android ' + (j.android || '?')
       + (j.shot ? ('<br><b>截图：</b><img src="data:image/jpeg;base64,' + j.shot.replace(/\s+/g,'') + '">') : '<br><b>截图：</b>无')
-      + (j.log ? ('<br><b>运行日志（'+String(j.log).split('\n').length+' 行）：</b><pre style="max-height:340px;overflow:auto;background:rgba(0,0,0,.32);padding:8px;border-radius:8px">' + j.log.replace(/</g,'&lt;') + '</pre>') : '<br><b>运行日志：</b>无')
+      + (j.log ? ('<br><b>运行日志（'+String(j.log).split('\n').length+' 行）：</b><pre style="max-height:340px;overflow:auto;background:rgba(0,0,0,.32);padding:8px;border-radius:8px">' + String(j.log).replace(/</g,'&lt;') + '</pre>') : '<br><b>运行日志：</b>无')
+      + (j.shots && j.shots.length ? ('<br><b>截图 '+j.shots.length+' 张：</b>' + j.shots.map(function(b){ return '<img src="data:image/jpeg;base64,' + String(b||'').replace(/\s+/g,'') + '">'; }).join('')) : '')
       + (j.actions ? ('<br><b>最近操作：</b><pre>' + String(j.actions).slice(0,1500) + '</pre>') : '');
     log('ok','预览已打开：' + (j.desc || it.name));
   }
@@ -861,7 +903,11 @@ document.addEventListener('click', async function (ev) {
       if (!g.ok || !g.json) continue;
       var r = await gh('DELETE', '/contents/feedback/' + encodeURIComponent(nm),
         { message: 'delete feedback ' + nm, sha: g.json.sha }, tok(), '删 ' + nm, apiBase());
-      if (r.ok) log('ok','已删除 ' + nm); else log('err','删除失败 ' + nm);
+      if (r.ok) {
+        log('ok','已删除 ' + nm);
+        delete sel[nm];
+        if (previewName === nm) clearPreview('刚删掉了正在预览的反馈');
+      } else log('err','删除失败 ' + nm);
     }
     await listFeedback();
   }
@@ -872,10 +918,10 @@ document.addEventListener('click', async function (ev) {
     log('info','接收 ' + names.length + ' 条反馈（下载到本地）…');
     for (var k = 0; k < names.length; k++){
       var nm = names[k];
-      var r = await gh('GET', '/contents/feedback/' + encodeURIComponent(nm) + '?ref=main', null, tok(), '接收 ' + nm, apiBase());
-      if (!r.ok || !r.json || !r.json.content) continue;
+      var fr3 = await fbRaw(nm);
+      if (!fr3.ok) { log('err','接收失败：' + nm + ' · ' + (fr3.msg || fr3.status)); continue; }
       try {
-        var txt = decodeURIComponent(escape(atob(String(r.json.content).replace(/\s+/g,''))));
+        var txt = fr3.text;
         var j = {};
         try { j = JSON.parse(txt); } catch (e0) { j = {}; }
         // 子文件夹名＝编号：文件名去掉末尾 _时间戳.json
@@ -920,6 +966,26 @@ document.addEventListener('click', async function (ev) {
   $('fbRefresh').onclick = listFeedback;
   $('fbDelSel').onclick = delSel;
   $('fbGetSel').onclick = getSel;
+
+  // 自动补拉：公版客户端走匿名上传站 + ntfy 索引，中继脚本把它写进仓库有延迟；
+  // 管理台开着时每 25 秒看一眼仓库（有选择/正在预览/输入框有焦点时不打断）
+  var fbAutoTimer = 0, fbBusy = false;
+  async function fbAutoTick(){
+    if (fbBusy || document.hidden) return;
+    try {
+      if (Object.keys(sel).length) return;
+      var ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+      if ($('fbPreview') && $('fbPreview').style.display !== 'none' && previewName) return;
+    } catch (e) {}
+    fbBusy = true;
+    try { await listFeedback(); } catch (e) {}
+    fbBusy = false;
+  }
+  fbAutoTimer = setInterval(fbAutoTick, 25000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') fbAutoTick();
+  });
 })();
 
 /* 打开时自动填 Token/仓库（本机记住的），但不自动上传 */
