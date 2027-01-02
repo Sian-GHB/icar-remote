@@ -14,6 +14,18 @@
  .row{display:flex;gap:10px}.row>*{flex:1}
  .chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;color:#dbe6f7}
  .chk input{width:auto}
+ .switch{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px;color:#dbe6f7;cursor:pointer;
+   -webkit-tap-highlight-color:transparent;user-select:none}
+ .switch>input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+ .sw-track{position:relative;flex:none;width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.14);
+   border:1px solid rgba(255,255,255,.24);transition:background .18s,border-color .18s}
+ .sw-track::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+   background:#dfe9f8;transition:transform .18s,background .18s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+ .switch>input:checked+.sw-track{background:rgba(70,200,125,.5);border-color:rgba(110,240,165,.65)}
+ .switch>input:checked+.sw-track::after{transform:translateX(20px);background:#fff}
+ .switch>input:disabled+.sw-track{opacity:.45}
+ .sw-txt{line-height:1.45}
+ .sw-sub{display:block;font-size:11.5px;color:#8fa2bd;margin-top:2px}
  button{background:#e8f0ff;color:#0b1018;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
  button:disabled{opacity:.45;cursor:not-allowed}
  button.ghost{background:rgba(255,255,255,.12);color:#eef3ff;border:1px solid rgba(255,255,255,.28)}
@@ -316,7 +328,7 @@
   <label>安装包仓库（默认仓库，形如 Sian-GHB/skydown-apk）</label><input id="u_repo" value="Sian-GHB/skydown-apk" placeholder="Sian-GHB/skydown-apk">
   <label>更新跳转链接（选择自定义链接时填；选默认仓库可留空）</label><input id="u_url" placeholder="https://pan.baidu.com/s/...">
   <label>更新说明（一行一条）</label><textarea id="u_notes" placeholder="修复已知问题"></textarea>
-  <div class="chk"><input type="checkbox" id="u_forced"><span>强制更新（不更新不能用）</span></div>
+  <label class="switch"><input type="checkbox" id="u_forced"><span class="sw-track"></span><span class="sw-txt">强制更新<span class="sw-sub">不更新不能用</span></span></label>
   <p class="tip">勾了「强制更新」，软件收到就会弹窗且点不掉；不勾就是可「稍后」的普通更新。</p>
   <div class="fbar">
     <button class="ghost small" data-act="clear" data-sec="upd">清空本区</button>
@@ -331,7 +343,7 @@
   <label>公告内容</label><textarea id="n_text">本软件免费分享，开发者 @小阿山 ，软件仅供学习参考，最终所有解释权归 @小阿山 所有！</textarea>
   <label>弹窗按钮文字（默认「我知道了」；写含「更新」二字，例如「立即更新」→ 点了直接进更新）</label>
   <input id="n_btn" placeholder="我知道了">
-  <div class="chk"><input type="checkbox" id="n_force" checked><span>发布后强制弹一次（不看也得看）</span></div>
+  <label class="switch"><input type="checkbox" id="n_force" checked><span class="sw-track"></span><span class="sw-txt">发布后强制弹一次<span class="sw-sub">不看也得看</span></span></label>
   <p class="tip">公告不用填版本号。改完公告点下面的「上传本区」；每上传一次公告，客户端都会重新弹一次。</p>
 
   <div class="fbar">
@@ -344,9 +356,9 @@
 
 <div class="card">
   <h2>3. 软件停用 / 报废</h2>
-  <div class="chk"><input type="checkbox" id="d_on"><span>开启软件停用（勾选即上传；用户打开只弹提示，核心代码不跑）</span></div>
+  <label class="switch"><input type="checkbox" id="d_on"><span class="sw-track"></span><span class="sw-txt">开启软件停用<span class="sw-sub">用户打开只弹提示，核心代码不跑</span></span></label>
   <label>停用弹窗文案</label><textarea id="d_msg">本软件已暂停使用，请等候通知。</textarea>
-  <div class="chk"><input type="checkbox" id="kill"><span>远程删除核心功能（勾选即上传；软件直接报废，本地数据清空）</span></div>
+  <label class="switch"><input type="checkbox" id="kill"><span class="sw-track"></span><span class="sw-txt">远程删除核心功能<span class="sw-sub">软件直接报废，本地数据清空</span></span></label>
   <p class="tip">两个开关都很重。取消勾选「开启软件停用」也会立刻上传，软件下次联网自己恢复。</p>
 
   <div class="fbar">
@@ -369,7 +381,7 @@
   </div>
   <div class="pickprev" id="g_img_prev"></div>
   <input id="g_img" type="file" accept="image/*" class="hhid">
-  <div class="chk"><input type="checkbox" id="g_force"><span>加群：重开软件强制弹出一次</span></div>
+  <label class="switch"><input type="checkbox" id="g_force"><span class="sw-track"></span><span class="sw-txt">加群：重开软件强制弹出一次</span></label>
   <div class="fbar">
     <button class="ghost small" data-act="clear" data-sec="grp">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="grp">同步云端</button>
@@ -390,7 +402,7 @@
   </div>
   <div class="pickprev" id="d_img_prev"></div>
   <input id="d_img" type="file" accept="image/*" class="hhid">
-  <div class="chk"><input type="checkbox" id="d_force"><span>赞助：重开软件强制弹出一次</span></div>
+  <label class="switch"><input type="checkbox" id="d_force"><span class="sw-track"></span><span class="sw-txt">赞助：重开软件强制弹出一次</span></label>
   <div class="fbar">
     <button class="ghost small" data-act="clear" data-sec="don">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="don">同步云端</button>
@@ -401,7 +413,7 @@
 
 <div class="card">
   <h2>6. 星空岛远程通知</h2>
-  <div class="chk"><input type="checkbox" id="i_on"><span>开启星空岛远程通知（勾选即上传）</span></div>
+  <label class="switch"><input type="checkbox" id="i_on"><span class="sw-track"></span><span class="sw-txt">开启星空岛远程通知</span></label>
   <label>通知标题（最多 24 字）</label><input id="i_title" maxlength="24" value="通知">
   <label>通知内容（最多 200 字；会从圆孔展开成胶囊显示）</label><textarea id="i_msg" maxlength="200" placeholder="例如：今晚 23:00 系统维护，期间可能短时不可用"></textarea>
   <label>循环弹出间隔（1–60）</label>
@@ -557,8 +569,15 @@ function syncCloudVer(){
   var repo = ($('repo').value.trim() || 'Sian-GHB/nb5k-cfg');
   var tok = $('tok').value.trim();
   var hdr = Object.assign({'Accept':'application/vnd.github+json'}, tok ? {'Authorization':'Bearer '+tok} : {});
-  fetch('https://api.github.com/repos/' + repo + '/releases/latest', {headers: hdr, cache:'no-store'})
+  // 版本真值在配置仓 version.json（管理台上传时写）；没有就退回 release tag
+  fetch('https://api.github.com/repos/' + repo + '/contents/version.json?ref=main&_t=' + Date.now(), {headers: hdr, cache:'no-store'})
     .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(c){
+      if (c && c.content) {
+        try { var jj = JSON.parse(atob(String(c.content).replace(/\s+/g,''))); return { tag_name: 'v' + (jj.version || '') }; } catch (e1) {}
+      }
+      return fetch('https://api.github.com/repos/' + repo + '/releases/latest', {headers: hdr, cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; });
+    })
     .then(function(j){
       var tag = j && j.tag_name ? String(j.tag_name).replace(/^v/i, '') : '';
       if (!tag) return;
@@ -934,18 +953,14 @@ $('loadBtn').onclick = async () => {
   } catch(e){ log('err','云端内容解码失败：'+e.message); }
 };
 
-['u_forced','d_on','kill','i_on'].forEach(function(id){
+// 开关改了只是本地未提交状态；点「上传本区」才真正生效（以前 change 立即上传，会出现
+// 云端已勾选、界面却被 clearSec 刷新成不勾选的情况）
+['u_forced','n_force','d_on','kill','i_on','g_force','d_force'].forEach(function(id){
   const el = $(id);
   if (!el) return;
-  el.addEventListener('change', async function () {
-    const names = {u_forced:'强制更新', d_on:'软件停用', kill:'远程报废', i_on:'星空岛通知'};
-    el.disabled = true;
-    var sec = (id === 'u_forced') ? 'upd' : (id === 'i_on' ? 'isl' : 'dis');
-    log('warn','检测到勾选变化：' + names[id] + ' → ' + (el.checked ? '开启' : '关闭') + '，立刻上传本区');
-    try {
-      var ok = await upload('toggle-' + id, '', sec);
-      if (ok) { log('ok','开关已写完云端'); clearSec(sec); log('warn','本区表单已清空（等下次同步或重新填写）'); }
-    } finally { el.disabled = false; }
+  el.addEventListener('change', function () {
+    if (el.dataset && el.dataset.dirty === undefined) el.dataset.dirty = '1';
+    log('info','开关已改（未生效）：' + id + ' → ' + (el.checked ? '开' : '关') + '，点「上传本区」才写入云端');
   });
 });
 
@@ -1147,8 +1162,8 @@ document.addEventListener('click', async function (ev) {
       if (sec === 'don' && !$('d_text2').value.trim() && !dImgB64) { log('err','赞助：文本和图片都是空的'); return; }
       var ok = await upload('sec-' + sec, '本区已上传，软件最多 55 秒内生效。', sec);
       if (ok) {
-        log('ok','本区上传完成，表单已清空');
-        clearSec(sec);
+        log('ok','本区上传完成，已按云端回填本区（开关状态以云端为准）');
+        await syncSec(sec);   // 不复位成空，改成回填云端真实值
       }
     } finally { b.disabled = false; }
   }
