@@ -323,11 +323,13 @@
     <div class="tb-title">iCar Remote 管理台</div>
     <div class="tb-ver" id="tbVer">版本 —</div>
   </div>
-  <button id="monChip" class="monchip" type="button" data-lv="0">
-    <span class="mline"><i id="monDot" class="monled"></i><span class="monlv" id="monLv">L0</span></span>
-    <span class="montxt" id="monTxt">巡守中</span>
-  </button>
 </div>
+<!-- 悬浮监控块：必须挂在 body 顶层（不能放进带 backdrop-filter 的 topbar 里，
+     否则 fixed 的定位基准会变成 topbar，拖动就跳位/隔空移动） -->
+<button id="monChip" class="monchip" type="button" data-lv="0">
+  <span class="mline"><i id="monDot" class="monled"></i><span class="monlv" id="monLv">L0</span></span>
+  <span class="montxt" id="monTxt">巡守中</span>
+</button>
 <div id="monPanel" class="monpanel" style="display:none"></div>
 
 <div id="repoSheet" class="rsheet" aria-hidden="true">
@@ -961,6 +963,7 @@ function syncCloudVer(){
       if (!dragging) return;
       var dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      // 直接按视口坐标算（fixed + 锚点是 getBoundingClientRect 拿的，跟手无偏移）
       setPos(ox + dx, oy + dy);
       e.preventDefault();
     });
