@@ -15,7 +15,7 @@
     "action": ""
   },
   "disable": {
-    "on": false,
+    "on": true,
     "msg": "本软件已暂停使用，请等候通知。"
   },
   "kill": false,
@@ -44,5 +44,5 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "sMt0uUfHhK4Q7fSSw6HgRnZIH9u7fxRiQJJ6UUiORIxSYpGSFpVF6GUPJernnjmJYuxBYHGvYEtKBUEsMyab+xzcZcFBeCSzgqDK2IOz9O3ZKnsIhCIItxYx+T/x+apsGMEAPmCPa2Rey0N+W8NQRBLEz+58ckVwqG3ndTvFw0SWWqefCbk1lGHvFXJe6Dkogd8BbQs+I12/gFBh5lPi/WpjuMnuwdQtEjsWfmNV70loLbTqPN+IKE9ynKRdkZDPeN6IOB/VLXwqoU0ca5hHZDubUuQPGGWkSAOGNGkMy4qzZOlj8FmTPp8JnMuUuc0563IL5zXPaj6HeYzLERxmeg=="
+  "sig": "kOvNoTlJh3ZEDe5MjkaLQeoBQ9dT4OF24j30teMUPIQot9518jZRTRsbGzDy6yYhMdXiDkKTDoyJKmHT3rvThHO41sqL8/VjY+19HAqTLY1kx3oapaJFrSvUQEiyaR2U3XreYA6vL6dnhOsg5RDfG2qunrwF8f9PN4i9aFoVE7C7RJC8C8Q6/+u/+zT1FaXAiketnw7uCLHiosQNGrkMC1jFvsEkV/UgWCRl0Sabnp4rjraRJ4BY1jRrZxGX59QrwXVHaUycYN6DylIJQxVyvlyFpzbomzX9RF4QAGylwX/JsI8yvXQVGP7aQof9n3cGNyCEUixkRYR7vDtFMX9SMQ=="
 }
