@@ -1,16 +1,20 @@
 {
-  "v": "1",
+  "v": "0.1",
   "upd": {
-    "version": "1",
+    "version": "0.1",
     "url": "",
-    "forced": true,
+    "forced": false,
     "notes": [
-      "测试"
+      "修复已知问题"
     ],
     "on": true,
+    "dl": "",
+    "tag": "",
+    "asset": "",
+    "size": 0,
     "mode": "repo",
     "repo": "Sian-GHB/skydown-apk",
-    "id": 1798921975995
+    "id": 1798924862162
   },
   "notice": {
     "text": "",
@@ -58,6 +62,6 @@
     "isl": "1798859095418",
     "grp": "1798859157895"
   },
-  "gen": 1798921975995,
-  "sig": "o/iM0JtqZ8n+5csilVjdvXLZHkDw95wRhV0hxmazKeJxYUQFcxgpDDbUjKqqCvlEg3spfaBk2TreFgTHXaXwTQ5RfMAttF6nR3AevAm4urtLEsXoNh3nA7WfRcduwe9KkHlpy9lkLcZ4/2JYaHAPywVFXCE6HYcgxXGY8599Rc8rEJ9M7+x5JbC32mKPYgR42rrcsH1PGh2lmRZ5Wsklg60faCEAREasPPkV0AYKLSricYOzVN6e5V8LyhTtNSfbWZTUoPcgRvEkzgz/A2mcCj6pZvEOP2SCRhNb3Xtnr6G9BQknxuc7mUM9HUuh6iB5inCZv7jbbu3dUys95WfOEg=="
+  "gen": 1798924862162,
+  "sig": "fYFeCrvFIo45PSa2d0jRIEnz0jMnL2CJcAZa2LTTss3hGLp998eYH15Uv6hbs+TDuYgy1zVR1/Q++Tlx6gEzHNnlgTSNikkw8JfFyxxrbQcjAa5g5NFGNVkVqEAq51vbF+pHh0QroSV8Prr0dXmi3UN/1CT9+IKqcGX13dvP7gYVrR0xj5ByihKYuJyw6TYS7JfkEbKxYOgi0Adc8yFhItw213O3roB6W9zNF0w71QE/ay9QIZADAid2Xr7d0fXR5LUds/2bVXSbYa6qbkZDMo5FMebvj8oiqUz+zKK4L1hivEGORbEckkkRnqz6/0eSzWqyonN6OMDr13yXE0O63w=="
 }
