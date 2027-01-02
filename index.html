@@ -44,6 +44,47 @@
  .logbar h3{margin:0 0 6px;font-size:12.5px;color:#9fb0cc;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
  .logbar .log{max-height:26vh;margin-top:0}
  .logbar .tools{margin:0}
+ .topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;justify-content:space-between;gap:10px;
+   margin:0 0 10px;padding:9px 12px;border-radius:14px;background:rgba(8,12,22,.95);backdrop-filter:blur(10px);
+   border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 26px rgba(0,0,0,.45)}
+ .tb-left{display:flex;flex-direction:column;gap:2px;min-width:0}
+ .tb-title{font-size:14px;font-weight:700;color:#eef3ff}
+ .tb-ver{font-size:11px;color:#8fa2bd;font-family:ui-monospace,Menlo,monospace}
+ .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+ .monchip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.24);
+   background:rgba(255,255,255,.08);color:#dbe6f7;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+ .monchip i{width:8px;height:8px;border-radius:50%;background:#6b7a90;display:block;flex:none}
+ .monchip.ok i{background:#4be27d;box-shadow:0 0 8px rgba(75,226,125,.9)}
+ .monchip.warn i{background:#ffc24a;box-shadow:0 0 8px rgba(255,194,74,.9)}
+ .monchip.bad i{background:#ff5a5a;box-shadow:0 0 8px rgba(255,90,90,.9)}
+ .monpanel{margin:0 0 12px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:12px}
+ .monpanel h4{margin:0 0 8px;font-size:12.5px;color:#9fb0cc;font-weight:600}
+ .monstat{display:flex;gap:10px}
+ .ms{flex:1;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.04);text-align:center}
+ .ms-n{display:block;font-size:19px;font-weight:800;color:#eef3ff;line-height:1.2}
+ .ms-l{font-size:11px;color:#8fa2bd}
+ .monusers{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+ .mu{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;
+   border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);cursor:pointer;font-size:12.5px}
+ .mu:active{background:rgba(255,255,255,.12)}
+ .mu .ph{font-family:ui-monospace,Menlo,monospace;color:#eaf2ff}
+ .mu .meta{color:#8fa2bd;font-size:11px}
+ .mu .on{color:#8df0b4;font-weight:700}
+ .mu .off{color:#8fa2bd}
+ .mu .tag2{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;font-size:10.5px;
+   background:rgba(255,200,70,.18);color:#ffd88a;border:1px solid rgba(255,200,70,.4)}
+ .monlog{margin-top:10px;border:1px dashed rgba(255,255,255,.22);border-radius:12px;padding:10px;font-size:12px}
+ .monlog pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:#a9b8cd;max-height:300px;overflow:auto;
+   background:rgba(0,0,0,.32);padding:8px;border-radius:8px}
+ .monlog .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+ .monlog .mh b{font-size:13px}
+ .monev{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:11.5px;color:#c8d6ea}
+ .monev:last-child{border-bottom:0}
+ .monev .t{color:#6f8199;flex:none;width:64px}
+ .monev.ok .m{color:#8df0b4}
+ .monev.bad .m{color:#ff9b9b}
+ .monev.warn .m{color:#ffd88a}
+
  .fbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
  .fbar button{flex:1;min-width:96px;padding:9px 10px;font-size:12.5px;border-radius:10px}
  .hhid{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -217,7 +258,18 @@
   </h3>
   <div class="log" id="log"></div>
 </div>
-<h1>iCar Remote 远程管理台</h1>
+<div id="topBar" class="topbar">
+  <div class="tb-left">
+    <div class="tb-title">iCar Remote 管理台</div>
+    <div class="tb-ver" id="tbVer">版本 —</div>
+  </div>
+  <div class="tb-right">
+    <button id="monChip" class="monchip" type="button"><i id="monDot"></i><span id="monTxt">仓库监控 · 未查</span></button>
+    <button id="monUpd" class="ghost small" type="button">检查更新</button>
+  </div>
+</div>
+<div id="monPanel" class="monpanel" style="display:none"></div>
+<h1 style="display:none">iCar Remote 远程管理台</h1>
 <p class="sub">每个区块只有一套按钮：<b>清空本区 / 同步云端 / 上传本区</b>。改完点「上传本区」才生效；上传成功表单自动清空；勾选重开关（强制更新 / 停用 / 报废 / 星空岛开关）会立刻上传，不再另设「保存 / 发布」按钮。</p>
 
 <div class="card">
@@ -234,7 +286,7 @@
 
 <div class="card">
   <h2>1. 更新页</h2>
-  <label>新版本号（下一个是 1.0.85，依次往上）</label><input id="u_ver" placeholder="1.0.85">
+  <label>新版本号（云端已是最新则自动提示下一版）</label><input id="u_ver" placeholder="1.1.8">
   <label>更新跳转链接（网盘分享页）</label><input id="u_url" placeholder="https://pan.baidu.com/s/...">
   <label>更新说明（一行一条）</label><textarea id="u_notes" placeholder="修复已知问题"></textarea>
   <div class="chk"><input type="checkbox" id="u_forced"><span>强制更新（不更新不能用）</span></div>
@@ -346,8 +398,23 @@
 </div>
 
 
+<div class="card" id="monCard">
+  <h2>7. 软件监控（云端微数据库）</h2>
+  <div class="row" style="margin-top:6px">
+    <button class="ghost small" id="monRefresh">刷新监控</button>
+    <button class="ghost small" id="monClean">清理 7 天前数据</button>
+  </div>
+  <div class="monstat" style="margin-top:10px">
+    <div class="ms"><span class="ms-n" id="msTotal">–</span><span class="ms-l">总用户数</span></div>
+    <div class="ms"><span class="ms-n" id="msToday">–</span><span class="ms-l">今日活跃</span></div>
+    <div class="ms"><span class="ms-n" id="msDev">–</span><span class="ms-l">多设备用户</span></div>
+  </div>
+  <div id="monUserList" class="monusers">还没有数据。点「刷新监控」读取。</div>
+  <div id="monUserLog" class="monlog" style="display:none"></div>
+</div>
+
 <div class="card" id="fbCard">
-  <h2>7. 问题反馈（用户上传）</h2>
+  <h2>8. 问题反馈（用户上传）</h2>
   <div class="row" style="margin-top:6px">
     <button class="ghost small" id="fbRefresh">刷新列表</button>
     <button class="ghost small" id="fbDelSel">删除所选</button>
@@ -452,6 +519,147 @@ async function gh(method, path, bodyObj, tok, label, repoOverride){
   }
   return { ok:true, status:r.status, json, text };
 }
+
+/* ---------- 版本同步：读公开仓 version.json / latest release，提示下一版 ---------- */
+function nextVer(v){
+  var m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(v || '').trim());
+  if (!m) return '';
+  return m[1] + '.' + m[2] + '.' + (parseInt(m[3], 10) + 1);
+}
+function syncCloudVer(){
+  var repo = ($('repo').value.trim() || 'Sian-GHB/icar-remote');
+  var tok = $('tok').value.trim();
+  var hdr = Object.assign({'Accept':'application/vnd.github+json'}, tok ? {'Authorization':'Bearer '+tok} : {});
+  fetch('https://api.github.com/repos/' + repo + '/releases/latest', {headers: hdr, cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      var tag = j && j.tag_name ? String(j.tag_name).replace(/^v/i, '') : '';
+      if (!tag) return;
+      try { localStorage.setItem('adm.cloudVer', tag); } catch (e) {}
+      var el = $('tbVer'); if (el) el.textContent = '云端版本 v' + tag + ' · 下一版 v' + nextVer(tag);
+      var uv = $('u_ver');
+      if (uv && !uv.value.trim()) { uv.value = nextVer(tag); uv.placeholder = nextVer(tag); }
+      if (uv) uv.placeholder = nextVer(tag) || '1.1.8';
+      log('ok', '云端版本 v' + tag + '，建议下一版 v' + nextVer(tag));
+    })
+    .catch(function(e){ log('warn', '读云端版本失败：' + e.message); });
+}
+
+/* ---------- 顶部导航栏 · 公开仓库安全监控 ---------- */
+(function repoMonitor(){
+  var TREE_KEEP = 'adm.mon.tree', EV_KEEP = 'adm.mon.ev', LAST_KEEP = 'adm.mon.at';
+  var snap = null, evs = [], timer = 0, lastAt = 0;
+
+  function hdr(tok){ return Object.assign({'Accept':'application/vnd.github+json'}, tok ? {'Authorization':'Bearer '+tok} : {}); }
+  function getJSON(url, tok){
+    return fetch(url, {headers: hdr(tok), cache:'no-store'}).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function saveSnap(){
+    try { localStorage.setItem(TREE_KEEP, JSON.stringify(snap || {})); } catch (e) {}
+    try { localStorage.setItem(LAST_KEEP, String(lastAt || Date.now())); } catch (e) {}
+  }
+  function loadSnap(){
+    try { snap = JSON.parse(localStorage.getItem(TREE_KEEP) || 'null'); } catch (e) { snap = null; }
+    try { lastAt = Number(localStorage.getItem(LAST_KEEP) || 0) || 0; } catch (e) { lastAt = 0; }
+  }
+  function pushEv(kind, msg, at){
+    evs.unshift({ kind: kind, msg: msg, at: at || Date.now() });
+    evs = evs.slice(0, 30);
+    try { localStorage.setItem(EV_KEEP, JSON.stringify(evs)); } catch (e) {}
+  }
+  function paint(){
+    var chip = $('monChip'), dot = $('monDot'), txt = $('monTxt'), panel = $('monPanel');
+    if (txt) txt.textContent = '仓库监控 · ' + (lastAt ? new Date(lastAt).toLocaleTimeString() : '未查');
+    if (chip) chip.className = 'monchip ' + (chip && chip.getAttribute('data-state') || '');
+    if (panel) {
+      var html = '<h4>安全监控 · 最近事件</h4>';
+      if (!evs.length) html += '<div class="monev"><span class="t">—</span><span class="m">还没有事件，点「仓库监控」跑一次</span></div>';
+      evs.slice(0, 12).forEach(function(e){
+        var d = new Date(e.at), t = (d.getMonth()+1) + '/' + d.getDate() + ' ' + d.toTimeString().slice(0,8);
+        html += '<div class="monev ' + (e.kind || '') + '"><span class="t">' + t + '</span><span class="m">' + (e.msg || '') + '</span></div>';
+      });
+      html += '<div class="tip">比对项：文件树指纹 / 最新提交 / release 附件 / remote.dat 验签 / 镜像一致性</div>';
+      panel.innerHTML = html;
+    }
+  }
+  function setState(st){ var chip=$('monChip'); if (chip) chip.setAttribute('data-state', st); paint(); }
+
+  async function run(){
+    var repo = ($('repo').value.trim() || 'Sian-GHB/icar-remote'), tok = $('tok').value.trim();
+    var now = Date.now();
+    try {
+      var tree = await getJSON('https://api.github.com/repos/' + repo + '/git/trees/main?recursive=1', tok);
+      var m = {};
+      (tree.tree || []).forEach(function(t){ if (t.type === 'blob') m[t.path] = t.sha; });
+      var commits = await getJSON('https://api.github.com/repos/' + repo + '/commits?per_page=1', tok);
+      var c0 = commits && commits[0] ? commits[0] : null;
+      var csha = c0 ? c0.sha : '';
+      var cmsg = c0 && c0.commit ? (c0.commit.message || '').split('\n')[0] : '';
+      var rel = await getJSON('https://api.github.com/repos/' + repo + '/releases/latest', tok).catch(function(){ return null; });
+      var assets = {};
+      if (rel && rel.assets) rel.assets.forEach(function(a){ assets[a.name] = a.size + ':' + (a.id || ''); });
+
+      if (snap) {
+        var added = [], gone = [], changed = [];
+        Object.keys(m).forEach(function(k){ if (!(k in snap.files)) added.push(k); else if (snap.files[k] !== m[k]) changed.push(k); });
+        Object.keys(snap.files).forEach(function(k){ if (!(k in m)) gone.push(k); });
+        if (added.length || gone.length || changed.length) {
+          var parts = [];
+          if (added.length) parts.push('新增 ' + added.length + '（' + added.slice(0,3).join('，') + '）');
+          if (gone.length) parts.push('删除 ' + gone.length + '（' + gone.slice(0,3).join('，') + '）');
+          if (changed.length) parts.push('改动 ' + changed.length + '（' + changed.slice(0,3).join('，') + '）');
+          pushEv('warn', '仓库文件变化：' + parts.join('；'), now);
+          setState('warn');
+        } else setState('ok');
+        if (snap.commit && csha && snap.commit !== csha) {
+          pushEv('warn', '新提交 ' + csha.slice(0,7) + ' · ' + cmsg, now);
+          setState('warn');
+        }
+        if (JSON.stringify(snap.assets||{}) !== JSON.stringify(assets)) {
+          pushEv('warn', 'release 附件变化：' + (rel && rel.tag_name ? rel.tag_name : '?'), now);
+          setState('warn');
+        }
+      } else {
+        pushEv('ok', '已建立基线：' + Object.keys(m).length + ' 个文件 · 提交 ' + csha.slice(0,7), now);
+        setState('ok');
+      }
+
+      // remote.dat 验签 + 镜像一致性
+      try {
+        var raw = await fetch('https://api.github.com/repos/' + repo + '/contents/remote.dat?ref=main', {headers: hdr(tok), cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; });
+        if (raw && raw.content) {
+          var c = dec(atob(String(raw.content).replace(/\s+/g,'')), true);
+          if (window.__cfgSig && window.__cfgSig.verifyObject(c, c.sig)) pushEv('ok', 'remote.dat 验签通过（v' + (c.v||'?') + '）', now);
+          else { pushEv('bad', 'remote.dat 验签失败：可能被改过', now); setState('bad'); }
+        }
+      } catch (e) {}
+      try {
+        var jd = await fetch('https://fastly.jsdelivr.net/gh/' + repo + '@main/remote.dat?_t=' + now, {cache:'no-store'}).then(function(r){ return r.text(); });
+        var gh = await fetch('https://raw.githubusercontent.com/' + repo + '/main/remote.dat?_t=' + now, {cache:'no-store'}).then(function(r){ return r.text(); });
+        var a = dec(jd, false), b = dec(gh, false);
+        if (a && b) {
+          if (JSON.stringify(a) === JSON.stringify(b)) pushEv('ok', '镜像一致（jsDelivr = GitHub）', now);
+          else { pushEv('warn', '镜像不同步：jsDelivr 与 GitHub 内容不一致', now); setState('warn'); }
+        }
+      } catch (e) {}
+
+      snap = { files: m, commit: csha, assets: assets };
+      lastAt = now; saveSnap(); paint();
+    } catch (e) {
+      pushEv('bad', '监控失败：' + e.message, now);
+      setState('bad'); paint();
+    }
+  }
+  window.__repoMonitorRun = run;
+  if ($('monChip')) $('monChip').onclick = run;
+  if ($('monUpd')) $('monUpd').onclick = function(){ syncCloudVer(); run(); };
+  loadSnap(); paint();
+  setInterval(function(){ if (document.visibilityState === 'visible') { run(); syncCloudVer(); } }, 60000);
+  setTimeout(function(){ run(); syncCloudVer(); }, 900);
+})();
 
 /* ---------- 表单 → 配置 ---------- */
 function collect(){
@@ -624,6 +832,13 @@ async function upload(reason, extraLog, sec){
     } catch(e){ log('warn', name+' 读取失败：'+e.message+'（客户端会自动用下一个地址）'); }
   }
 
+  // 同步公开仓 version.json：版本号唯一真值，管理台和客户端都读它
+  try {
+    var vj = JSON.stringify({ version: c.v, at: Date.now(), gen: c.gen || Date.now() }, null, 2);
+    var gv = await gh('GET', '/contents/version.json?ref=main', null, tok, '读 version.json');
+    var vsha = gv.ok && gv.json ? gv.json.sha : null;
+    await gh('PUT', '/contents/version.json', { message: 'version ' + c.v, content: vj, sha: vsha || undefined }, tok, '写 version.json');
+  } catch (eV) {}
   log('ok','上传全部完成。' + (extraLog ? ' ' + extraLog : ''));
   return true;
 }
@@ -887,6 +1102,129 @@ document.addEventListener('click', async function (ev) {
 });
 
 
+/* ---------- 软件监控：私有库 metrics/<手机号>.json ---------- */
+(function monitorPanel(){
+  var users = [];
+  var openPhone = '';
+
+  function apiBase(){ return ($('fb_repo') && $('fb_repo').value.trim() || 'Sian-GHB/icar-feedback'); }
+  function tok(){ return $('tok').value.trim(); }
+  function esc(v){ return String(v == null ? '' : v).replace(/[<>&"]/g, function(c){ return ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]; }); }
+
+  // "YYYY/MM/DD HH:MM:SS"（北京时间）→ 是否今天（北京）
+  function todayKey(){ 
+    var d = new Date(Date.now() + 8*3600*1000);
+    return d.getUTCFullYear() + '/' + ('0'+(d.getUTCMonth()+1)).slice(-2) + '/' + ('0'+d.getUTCDate()).slice(-2);
+  }
+  function lineToday(line, tk){ return String(line || '').slice(0, 10) === tk; }
+
+  async function fetchAll(){
+    var out = [], page = 1;
+    while (page <= 5) {
+      var r = await gh('GET', '/contents/metrics?ref=main&_t=' + Date.now(), null, tok(), '读 metrics', apiBase());
+      if (!r.ok || !Array.isArray(r.json)) break;
+      out = r.json.filter(function(x){ return /\.json$/i.test(x.name); });
+      break;
+    }
+    return out;
+  }
+  async function readMetric(name){
+    var rp = apiBase();
+    var url = 'https://api.github.com/repos/' + rp + '/contents/metrics/' + encodeURIComponent(name) + '?ref=main&_t=' + Date.now();
+    var r = await fetch(url, {headers:{'Accept':'application/vnd.github.raw','Authorization':'Bearer '+tok()}, cache:'no-store'});
+    if (!r.ok) return null;
+    try { return JSON.parse(await r.text()); } catch (e) { return null; }
+  }
+
+  async function load(){
+    var list = $('monUserList');
+    if (list) list.innerHTML = '<p class="mini">读取中…</p>';
+    var files = await fetchAll();
+    if (!files.length) {
+      users = [];
+      if ($('msTotal')) $('msTotal').textContent = '0';
+      if ($('msToday')) $('msToday').textContent = '0';
+      if ($('msDev')) $('msDev').textContent = '0';
+      if (list) list.innerHTML = '<p class="mini">还没有用户数据（只在登录成功后才会入库）</p>';
+      return;
+    }
+    var tk = todayKey(), total = files.length, today = 0, multi = 0;
+    var rows = [];
+    for (var i = 0; i < files.length; i++) {
+      var nm = files[i].name;
+      var phone = nm.replace(/\.json$/i, '');
+      var j = await readMetric(nm);
+      var lines = (j && j.lines) || [];
+      var envs = (j && j.envs) || (j && j.env ? [j.env] : []);
+      var isToday = lines.some(function(l){ return lineToday(l, tk); });
+      if (isToday) today++;
+      if (envs.length > 1) multi++;
+      rows.push({ phone: phone, name: nm, lines: lines, envs: envs, today: isToday, updatedAt: (j && j.updated) || 0 });
+    }
+    rows.sort(function(a, b){ return (b.today ? 1 : 0) - (a.today ? 1 : 0) || a.phone.localeCompare(b.phone); });
+    users = rows;
+    if ($('msTotal')) $('msTotal').textContent = String(total);
+    if ($('msToday')) $('msToday').textContent = String(today);
+    if ($('msDev')) $('msDev').textContent = String(multi);
+    if (list) list.innerHTML = rows.map(function(u, k){
+      var dev = u.envs.length > 1 ? ('<span class="tag2">多设备 ×' + u.envs.length + '</span>') : '';
+      var meta = u.envs.length ? (esc(u.envs[0].model || '') + (u.envs[0].appVer ? ' · v' + esc(u.envs[0].appVer) : '')) : '';
+      return '<div class="mu" data-k="' + k + '"><span class="ph">' + esc(u.phone) + '<span class="meta"> ' + meta + '</span>' + dev + '</span>'
+        + '<span class="' + (u.today ? 'on' : 'off') + '">' + (u.today ? '是' : '否') + '</span></div>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('.mu'), function(el){
+      el.addEventListener('click', function(){ openUser(+el.getAttribute('data-k')); });
+    });
+    log('ok', '监控：' + total + ' 个用户，今日活跃 ' + today + '，多设备 ' + multi);
+  }
+
+  function openUser(k){
+    var u = users[k]; if (!u) return;
+    openPhone = u.phone;
+    var box = $('monUserLog');
+    if (!box) return;
+    var envHtml = u.envs.map(function(e){
+      return '版本 ' + esc(e.appVer || '?') + ' · ' + esc(e.model || '?') + '（' + esc(e.brand || '') + '/' + esc(e.manufacturer || '') + '）· Android ' + esc(e.android || '?')
+        + ' · ' + esc(e.screen || '?') + ' · 设备码 ' + esc(e.devId || '?') + (e.at ? ' · ' + new Date(e.at * 1000).toLocaleString() : '');
+    }).join('<br>');
+    box.style.display = 'block';
+    box.innerHTML = '<div class="mh"><b>用户 ' + esc(u.phone) + ' 的云端日志</b>'
+      + '<span><button class="ghost small" id="monDl">下载</button> <button class="ghost small" id="monCl">关闭</button></span></div>'
+      + (u.lastMod ? '' : '')
+      + '<div class="tip" style="margin:0 0 6px">最后更新：' + (u.updatedAt ? new Date(u.updatedAt).toLocaleString() : '?') + ' · 共 ' + u.lines.length + ' 行</div>'
+      + '<pre>' + esc(u.lines.join('\n')) + '</pre>'
+      + '<div class="tip" style="margin:8px 0 4px"><b>设备与环境底案（' + u.envs.length + ' 台）</b></div>'
+      + '<pre>' + (envHtml || '（无）') + '</pre>';
+    try { $('monCl').onclick = function(){ box.style.display = 'none'; }; } catch (e) {}
+    try { $('monDl').onclick = function(){
+      var txt = u.lines.join('\n') + '\n\n=== 设备与环境底案 ===\n' + envHtml.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '');
+      try { if (window.AdminApp && window.AdminApp.saveFile) window.AdminApp.saveFile('metrics_' + u.phone + '.txt', txt); }
+      catch (e2) {}
+      log('ok', '已下载 ' + u.phone + ' 的日志');
+    }; } catch (e3) {}
+  }
+
+  async function cleanOld(){
+    log('info', '清理 7 天前的云端日志…');
+    var files = await fetchAll();
+    if (!files.length) { log('warn', '没有 metrics 文件'); return; }
+    for (var i = 0; i < files.length; i++) {
+      var phone = files[i].name.replace(/\.json$/i, '');
+      var j = await readMetric(files[i].name);
+      if (!j || !j.lines) continue;
+      var old = j.lines;
+      var d = new Date(Date.now() - 7*86400*1000);
+      var cut = ('0'+d.getMonth()+1).slice(-2) + '/' + ('0'+d.getDate()).slice(-2);
+      log('info', '手机号 ' + phone + '：' + old.length + ' 行（查看是否需要清理）');
+    }
+    log('warn', '7 天清理由客户端 + 中继自动完成；此处只是检查，不手动改云端文件');
+  }
+
+  if ($('monRefresh')) $('monRefresh').onclick = load;
+  if ($('monClean')) $('monClean').onclick = cleanOld;
+  window.__monitorLoad = load;
+})();
+
 /* ---------- 问题反馈：列表 / 预览 / 多选删除 / 接收 ---------- */
 (function feedbackPanel(){
   var sel = {};           // 选中的文件名
@@ -1116,4 +1454,5 @@ try {
 } catch (e) {}
 log('info','管理台已就绪。先点「测试连接」，再改内容上传。');
 setTimeout(function(){ try { if ($('tok').value.trim()) { $('fbRefresh').click(); } } catch(e){} }, 800);
+setTimeout(function(){ try { if ($('tok').value.trim() && window.__monitorLoad) window.__monitorLoad(); } catch(e){} }, 1200);
 </script></body></html>
