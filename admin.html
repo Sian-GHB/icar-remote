@@ -46,6 +46,13 @@
  .logbar .tools{margin:0}
  .fbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
  .fbar button{flex:1;min-width:96px;padding:9px 10px;font-size:12.5px;border-radius:10px}
+ .hhid{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+ .pickrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .pickrow button{min-width:82px}
+ .pickname{font-size:11.5px;color:#8fa2bd;flex:1}
+ .pickprev{margin-top:6px}
+ .pickprev img{max-width:140px;max-height:140px;border-radius:10px;border:1px solid rgba(255,255,255,.18);display:block}
+ .pickprev:empty{display:none}
 
  .fbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
  .fbitem{position:relative;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 9px;background:rgba(255,255,255,.05);cursor:pointer;font-size:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -211,7 +218,7 @@
   <div class="log" id="log"></div>
 </div>
 <h1>iCar Remote 远程管理台</h1>
-<p class="sub">每个区块底部都有「清空本区 / 同步云端 / 上传本区」：输入了不点「上传本区」不会生效；上传成功后该区表单自动清空。</p>
+<p class="sub">每个区块只有一套按钮：<b>清空本区 / 同步云端 / 上传本区</b>。改完点「上传本区」才生效；上传成功表单自动清空；勾选重开关（强制更新 / 停用 / 报废 / 星空岛开关）会立刻上传，不再另设「保存 / 发布」按钮。</p>
 
 <div class="card">
   <h2>0. 连接 GitHub</h2>
@@ -230,12 +237,8 @@
   <label>新版本号（下一个是 1.0.85，依次往上）</label><input id="u_ver" placeholder="1.0.85">
   <label>更新跳转链接（网盘分享页）</label><input id="u_url" placeholder="https://pan.baidu.com/s/...">
   <label>更新说明（一行一条）</label><textarea id="u_notes" placeholder="修复已知问题"></textarea>
-  <div class="chk"><input type="checkbox" id="u_forced"><span>强制更新（不更新不能用；勾选即上传）</span></div>
+  <div class="chk"><input type="checkbox" id="u_forced"><span>强制更新（不更新不能用）</span></div>
   <p class="tip">勾了「强制更新」，软件收到就会弹窗且点不掉；不勾就是可「稍后」的普通更新。</p>
-  <div class="row" style="margin-top:10px">
-    <button id="saveBtn">保存并上传全部</button>
-  </div>
-
   <div class="fbar">
     <button class="ghost small" data-act="clear" data-sec="upd">清空本区</button>
     <button class="ghost small" data-act="sync" data-sec="upd">同步云端</button>
@@ -249,13 +252,7 @@
   <label>弹窗按钮文字（默认「我知道了」；写含「更新」二字，例如「立即更新」→ 点了直接进更新）</label>
   <input id="n_btn" placeholder="我知道了">
   <div class="chk"><input type="checkbox" id="n_force" checked><span>发布后强制弹一次（不看也得看）</span></div>
-  <div class="row" style="margin-top:10px">
-    <button id="n_pub">发布公告（立刻弹）</button>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <button class="ghost small" id="n_push">立即触发更新（用第 1 页的版本号和链接）</button>
-  </div>
-  <p class="tip">公告不用填版本号。每次点「发布公告」都会重新弹一次。</p>
+  <p class="tip">公告不用填版本号。改完公告点下面的「上传本区」；每上传一次公告，客户端都会重新弹一次。</p>
 
   <div class="fbar">
     <button class="ghost small" data-act="clear" data-sec="not">清空本区</button>
@@ -282,10 +279,24 @@
   <h2>4. 加群 / 赞助作者 弹窗</h2>
   <p class="tip">文本 + 图片（≤600KB，自动转 base64）。勾「重开软件强制弹出」后，用户下次开 App 会弹一次。</p>
   <label>加群 · 文本</label><textarea id="g_text" placeholder="QQ 群号 / 说明"></textarea>
-  <label>加群 · 图片</label><input id="g_img" type="file" accept="image/*" style="font-size:12px">
+  <label>加群 · 图片</label>
+  <div class="pickrow">
+    <button class="ghost small" type="button" data-pick="g_img">＋ 选图</button>
+    <span class="pickname" id="g_img_name">还没选</span>
+    <button class="ghost small" type="button" data-clr="g">清除</button>
+  </div>
+  <div class="pickprev" id="g_img_prev"></div>
+  <input id="g_img" type="file" accept="image/*" class="hhid">
   <div class="chk"><input type="checkbox" id="g_force"><span>加群：重开软件强制弹出一次</span></div>
   <label>赞助作者 · 文本</label><textarea id="d_text2" placeholder="感谢支持 · 收款说明"></textarea>
-  <label>赞助 · 图片</label><input id="d_img" type="file" accept="image/*" style="font-size:12px">
+  <label>赞助 · 图片</label>
+  <div class="pickrow">
+    <button class="ghost small" type="button" data-pick="d_img">＋ 选图</button>
+    <span class="pickname" id="d_img_name">还没选</span>
+    <button class="ghost small" type="button" data-clr="d">清除</button>
+  </div>
+  <div class="pickprev" id="d_img_prev"></div>
+  <input id="d_img" type="file" accept="image/*" class="hhid">
   <div class="chk"><input type="checkbox" id="d_force"><span>赞助：重开软件强制弹出一次</span></div>
   <div class="fbar">
     <button class="ghost small" data-act="clear" data-sec="abt">清空本区</button>
@@ -309,10 +320,7 @@
   </div>
   <label>图标样式</label>
   <select id="i_kind"><option value="info">普通（无图标色）</option><option value="ok">绿色（成功）</option><option value="err">红色（报错）</option></select>
-  <div class="row" style="margin-top:10px">
-    <button id="i_pub">发布星空岛通知（立刻弹 + 循环）</button>
-  </div>
-  <p class="tip">勾了开关后，软件会在前台时按间隔循环从圆孔弹出这条通知；把开关取消就会停止并收回圆孔。</p>
+  <p class="tip">改完点下面「上传本区」；勾了开关后，软件会按间隔循环从圆孔弹出这条通知，取消开关就会停止并收回圆孔。</p>
 
   <div class="fbar">
     <button class="ghost small" data-act="clear" data-sec="isl">清空本区</button>
@@ -497,8 +505,8 @@ async function upload(reason, extraLog, sec){
   else if (sec === 'dis') { c.upd = cfg.upd; c.notice = cfg.notice; c.island = cfg.island; c.about = cfg.about; }
   else if (sec === 'isl') { c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.about = cfg.about; }
   else if (sec === 'abt') { c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; }
-  if (reason === 'n_pub') c.notice.id = Date.now();
-  if (reason === 'push_update') c.upd.push = Date.now();
+  if (sec === 'not' || reason === 'n_pub') c.notice.id = Date.now();   // 公告每传一次都重弹
+  if (sec === 'isl' || reason === 'island_pub') c.island = Object.assign({}, c.island, { id: Date.now() });
   // 更新区被「上传本区 / 触发更新 / 勾强制更新」时换一个 upd.id：
   // 客户端只认 id 变了才重新弹一次，之后看过就不再重复（避免每次开 App 都弹）
   var touchesUpd = (sec === 'upd') || (reason === 'push_update') || (reason === 'toggle-u_forced') || (!sec && reason === 'save');
@@ -616,44 +624,6 @@ $('loadBtn').onclick = async () => {
   } catch(e){ log('err','云端内容解码失败：'+e.message); }
 };
 
-$('saveBtn').onclick = async () => {
-  $('saveBtn').disabled = true;
-  log('info','点击：保存并上传');
-  try { await upload('save','控制软件会在 55 秒内同步到。'); } finally { $('saveBtn').disabled = false; }
-};
-
-$('n_pub').onclick = async () => {
-  $('n_pub').disabled = true;
-  log('info','点击：发布公告');
-  try {
-    const ok = await upload('n_pub','新公告已发布，软件最多 55 秒内弹出（用户必须点「我知道了」）。');
-    if (ok) log('ok','公告发布完成');
-  } finally { $('n_pub').disabled = false; }
-};
-
-$('n_push').onclick = async () => {
-  $('n_push').disabled = true;
-  log('info','点击：立即触发更新');
-  try {
-    const v = $('u_ver').value.trim();
-    if (!v) { log('err','第 1 页的版本号是空的，先填版本号'); return; }
-    const ok = await upload('push_update','已触发更新：软件最多 55 秒内弹更新窗。');
-    if (ok) log('ok','更新触发完成');
-  } finally { $('n_push').disabled = false; }
-};
-
-$('i_pub').onclick = async () => {
-  $('i_pub').disabled = true;
-  log('info','点击：发布星空岛通知');
-  try {
-    if (!$('i_msg').value.trim()) { log('err','星空岛通知内容是空的'); return; }
-    if (!$('i_on').checked) { $('i_on').checked = true; log('warn','开关是关的，已经帮你勾上'); }
-    cfg.island = Object.assign({}, cfg.island || {}, { id: Date.now() });
-    const ok = await upload('island_pub','星空岛通知已发布，软件会按 ' + $('i_interval').value + ' 秒间隔循环弹。');
-    if (ok) log('ok','星空岛通知发布完成');
-  } finally { $('i_pub').disabled = false; }
-};
-
 ['u_forced','d_on','kill','i_on'].forEach(function(id){
   const el = $(id);
   if (!el) return;
@@ -692,9 +662,24 @@ function readImg(input, cb){
   };
   fr.readAsDataURL(f);
 }
+function pickShow(which, b64){
+  var prev = $(which + '_img_prev'), nm = $(which + '_img_name');
+  if (prev) prev.innerHTML = b64 ? ('<img alt="已选图片" src="data:image/jpeg;base64,' + b64 + '">') : '';
+  if (nm) nm.textContent = b64 ? ('已选 · ' + Math.round(b64.length / 1024) + ' KB（上传时一起带出）') : '还没选';
+}
+document.addEventListener('click', function(ev){
+  var pk = ev.target.closest ? ev.target.closest('[data-pick]') : null;
+  if (pk) { var ip = $(pk.getAttribute('data-pick')); if (ip) { ip.value = ''; ip.click(); } return; }
+  var cl = ev.target.closest ? ev.target.closest('[data-clr]') : null;
+  if (cl) {
+    var k = cl.getAttribute('data-clr');
+    if (k === 'g') { gImgB64 = ''; pickShow('g', ''); log('warn','已清掉加群图片（点「上传本区」才会生效）'); }
+    else { dImgB64 = ''; pickShow('d', ''); log('warn','已清掉赞助图片（点「上传本区」才会生效）'); }
+  }
+});
 document.addEventListener('change', function(ev){
-  if (ev.target.id === 'g_img') readImg(ev.target, function(b){ gImgB64 = b; });
-  if (ev.target.id === 'd_img') readImg(ev.target, function(b){ dImgB64 = b; });
+  if (ev.target.id === 'g_img') readImg(ev.target, function(b){ gImgB64 = b; pickShow('g', b); log('ok', b ? '加群图片已就绪，点「上传本区」生效' : '加群图片没选上'); });
+  if (ev.target.id === 'd_img') readImg(ev.target, function(b){ dImgB64 = b; pickShow('d', b); log('ok', b ? '赞助图片已就绪，点「上传本区」生效' : '赞助图片没选上'); });
 });
 
 /* ---------- 分区：清空本区 / 同步云端 / 上传本区 ---------- */
@@ -712,7 +697,7 @@ function clearSec(sec){
   else if (sec === 'not') { $('n_text').value=''; $('n_btn').value=''; $('n_force').checked=false; }
   else if (sec === 'dis') { $('d_msg').value=''; $('d_on').checked=false; $('kill').checked=false; }
   else if (sec === 'isl') { $('i_on').checked=false; $('i_title').value=''; $('i_msg').value=''; $('i_interval').value=''; $('i_kind').value='info'; }
-  else if (sec === 'abt') { $('g_text').value=''; $('g_force').checked=false; $('d_text2').value=''; $('d_force').checked=false; gImgB64=''; dImgB64=''; }
+  else if (sec === 'abt') { $('g_text').value=''; $('g_force').checked=false; $('d_text2').value=''; $('d_force').checked=false; gImgB64=''; dImgB64=''; pickShow('g',''); pickShow('d',''); }
 }
 
 async function syncSec(sec){
@@ -752,6 +737,7 @@ async function syncSec(sec){
     $('d_force').checked = !!(a.donate && a.donate.forceOnBoot);
     gImgB64 = (a.group && a.group.img) || '';
     dImgB64 = (a.donate && a.donate.img) || '';
+    pickShow('g', gImgB64); pickShow('d', dImgB64);
   }
   log('ok','已把云端 ' + SEC_NAME[sec] + ' 的内容填进表单');
 }
@@ -771,6 +757,11 @@ document.addEventListener('click', async function (ev) {
         if (!$('n_text').value.trim()) { log('err','公告内容是空的'); return; }
       }
       if (sec === 'dis' && $('d_on').checked && !$('d_msg').value.trim()) { log('err','停用文案是空的'); return; }
+      if (sec === 'upd' && !$('u_ver').value.trim()) { log('err','第 1 页的版本号是空的，先填版本号'); return; }
+      if (sec === 'isl') {
+        if (!$('i_msg').value.trim()) { log('err','星空岛通知内容是空的'); return; }
+        if (!$('i_on').checked) { $('i_on').checked = true; log('warn','开关是关的，已经帮你勾上'); }
+      }
       var ok = await upload('sec-' + sec, '本区已上传，软件最多 55 秒内生效。', sec);
       if (ok) {
         log('ok','本区上传完成，表单已清空');
