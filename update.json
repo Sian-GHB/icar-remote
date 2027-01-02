@@ -3,14 +3,15 @@
   "upd": {
     "version": "1.0.83",
     "url": "",
-    "forced": false,
+    "forced": true,
     "notes": [
       "修复已知问题"
-    ]
+    ],
+    "id": 1798853742693
   },
   "notice": {
-    "text": "测试",
-    "button": "呦西",
+    "text": "",
+    "button": "我知道了",
     "forced": false,
     "action": "",
     "id": 1798853716344
@@ -45,5 +46,5 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "iB8Fb1wGl9FZLplTb/8MHP256j6PueeKCnI6e1yq1s9LPGl2cXymnoEEwTiCuvgKtmImlIQj+VT2px2uVH1iBlu6lOxeqQIC6ZabkFfoaifQQSOiOFzkNv9wUBoTcf8M50pM1jQ07AEgTegprrKcOvCq1rmEeq1UGfPm0ewYsfMwVAWtW6QcFG5SVU2ROdmnERdQg3RcbnG7rGaapj9UqSdRdGqsd0w7pczvynj58Enx+zNyM/GHax1pNT+wthOa8X+zcX/9ey1V9kmOZN7Bo4Miz3BqMu8rFGDQVphrOZ4+XE4mPE9UEFKxX7day30kMv02RLGHlh880cf8XPMghg=="
+  "sig": "Sr2lC9P4TX4NGqZ4y2cuWFTemErjX6udRU4Y2e4J678ExGRIzk1KWgX0LuS7bNWHjV1Uj80J2LFjkhlZi+oPDztTHq5M14qrg0Cq4TUJDoAzpsQpm0pEZgMt6D39hUExEthQlpaPP6gVIquw6yUhjtFmArImmr4okBvlgfKQ5MwBQuHfJJ9Q3BSdEg0JjpCK3JqXVgtvv6eCv4GDMB3OnkJuCfaOLzr5CG3DJpsCI43XMLybTvdggffS8BqBww+JCQH8Q81RojEIEz8iXRKH+Ywg3OiLL0+1iu8YQuFjpyxJ7a4PT9mqqDgmIOmVN3uWIZrVPkve2fNJSp3HO8QLww=="
 }
