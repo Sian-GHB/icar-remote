@@ -276,7 +276,7 @@
 </div>
 
 <div class="card">
-  <h2>4. 加群 / 赞助作者 弹窗</h2>
+  <h2>4. 加群弹窗</h2>
   <p class="tip">文本 + 图片（≤600KB，自动转 base64）。勾「重开软件强制弹出」后，用户下次开 App 会弹一次。</p>
   <label>加群 · 文本</label><textarea id="g_text" placeholder="QQ 群号 / 说明"></textarea>
   <label>加群 · 图片</label>
@@ -288,6 +288,16 @@
   <div class="pickprev" id="g_img_prev"></div>
   <input id="g_img" type="file" accept="image/*" class="hhid">
   <div class="chk"><input type="checkbox" id="g_force"><span>加群：重开软件强制弹出一次</span></div>
+  <div class="fbar">
+    <button class="ghost small" data-act="clear" data-sec="grp">清空本区</button>
+    <button class="ghost small" data-act="sync" data-sec="grp">同步云端</button>
+    <button class="small" data-act="upload" data-sec="grp">上传本区</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>5. 赞助作者弹窗</h2>
+  <p class="tip">文本 + 图片（≤600KB，自动转 base64）。勾「重开软件强制弹出」后，用户下次开 App 会弹一次。</p>
   <label>赞助作者 · 文本</label><textarea id="d_text2" placeholder="感谢支持 · 收款说明"></textarea>
   <label>赞助 · 图片</label>
   <div class="pickrow">
@@ -299,14 +309,14 @@
   <input id="d_img" type="file" accept="image/*" class="hhid">
   <div class="chk"><input type="checkbox" id="d_force"><span>赞助：重开软件强制弹出一次</span></div>
   <div class="fbar">
-    <button class="ghost small" data-act="clear" data-sec="abt">清空本区</button>
-    <button class="ghost small" data-act="sync" data-sec="abt">同步云端</button>
-    <button class="small" data-act="upload" data-sec="abt">上传本区</button>
+    <button class="ghost small" data-act="clear" data-sec="don">清空本区</button>
+    <button class="ghost small" data-act="sync" data-sec="don">同步云端</button>
+    <button class="small" data-act="upload" data-sec="don">上传本区</button>
   </div>
 </div>
 
 <div class="card">
-  <h2>5. 星空岛远程通知</h2>
+  <h2>6. 星空岛远程通知</h2>
   <div class="chk"><input type="checkbox" id="i_on"><span>开启星空岛远程通知（勾选即上传）</span></div>
   <label>通知标题（最多 24 字）</label><input id="i_title" maxlength="24" value="通知">
   <label>通知内容（最多 200 字；会从圆孔展开成胶囊显示）</label><textarea id="i_msg" maxlength="200" placeholder="例如：今晚 23:00 系统维护，期间可能短时不可用"></textarea>
@@ -331,7 +341,7 @@
 
 
 <div class="card" id="fbCard">
-  <h2>6. 问题反馈（用户上传）</h2>
+  <h2>7. 问题反馈（用户上传）</h2>
   <div class="row" style="margin-top:6px">
     <button class="ghost small" id="fbRefresh">刷新列表</button>
     <button class="ghost small" id="fbDelSel">删除所选</button>
@@ -497,14 +507,20 @@ async function upload(reason, extraLog, sec){
   const tok = $('tok').value.trim();
   if (!repo) { log('err','仓库名是空的，先填仓库'); return false; }
   if (!tok) { log('err','Token 是空的，填上 Token 才能上传'); return false; }
-  log('info','开始上传（原因：' + (reason||'保存') + (sec ? ('，分区：' + ({upd:'更新页',not:'公告页',dis:'停用',isl:'星空岛'}[sec]||sec)) : '，全部') + '）');
+  log('info','开始上传（原因：' + (reason||'保存') + (sec ? ('，分区：' + ({upd:'更新页',not:'公告页',dis:'停用',isl:'星空岛',grp:'加群弹窗',don:'赞助作者弹窗'}[sec]||sec)) : '，全部') + '）');
   const c = collect();
   // 只传一个分区时：其它分区恢复成 cfg 里已同步的云端值，避免把未上传的编辑带出去
   if (sec === 'upd') { c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; c.about = cfg.about; }
   else if (sec === 'not') { c.upd = cfg.upd; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; c.about = cfg.about; }
   else if (sec === 'dis') { c.upd = cfg.upd; c.notice = cfg.notice; c.island = cfg.island; c.about = cfg.about; }
   else if (sec === 'isl') { c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.about = cfg.about; }
-  else if (sec === 'abt') { c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island; }
+  else if (sec === 'grp' || sec === 'don') {
+    // 只上传加群或只上传赞助：另一边沿用云端值，避免把没上传的编辑带出去
+    c.upd = cfg.upd; c.notice = cfg.notice; c.disable = cfg.disable; c.kill = cfg.kill; c.island = cfg.island;
+    c.about = Object.assign({}, cfg.about || {});
+    if (sec === 'grp') c.about.donate = (cfg.about && cfg.about.donate) || { text: '', img: '', forceOnBoot: false, id: Date.now() };
+    else c.about.group = (cfg.about && cfg.about.group) || { text: '', img: '', forceOnBoot: false, id: Date.now() };
+  }
   if (sec === 'not' || reason === 'n_pub') c.notice.id = Date.now();   // 公告每传一次都重弹
   if (sec === 'isl' || reason === 'island_pub') c.island = Object.assign({}, c.island, { id: Date.now() });
   // 更新区被「上传本区 / 触发更新 / 勾强制更新」时换一个 upd.id：
@@ -688,16 +704,18 @@ var SEC_FIELDS = {
   not: ['n_text','n_btn','n_force'],
   dis: ['d_msg','d_on','kill'],
   isl: ['i_on','i_title','i_msg','i_interval','i_unit','i_kind'],
-  abt: ['g_text','g_img','g_force','d_text2','d_img','d_force']
+  grp: ['g_text','g_img','g_force'],
+  don: ['d_text2','d_img','d_force']
 };
-var SEC_NAME = { upd:'更新页', not:'公告页', dis:'停用/报废', isl:'星空岛通知', abt:'加群/赞助' };
+var SEC_NAME = { upd:'更新页', not:'公告页', dis:'停用/报废', isl:'星空岛通知', grp:'加群弹窗', don:'赞助作者弹窗' };
 
 function clearSec(sec){
   if (sec === 'upd') { $('u_ver').value=''; $('u_url').value=''; $('u_notes').value=''; $('u_forced').checked=false; }
   else if (sec === 'not') { $('n_text').value=''; $('n_btn').value=''; $('n_force').checked=false; }
   else if (sec === 'dis') { $('d_msg').value=''; $('d_on').checked=false; $('kill').checked=false; }
   else if (sec === 'isl') { $('i_on').checked=false; $('i_title').value=''; $('i_msg').value=''; $('i_interval').value=''; $('i_kind').value='info'; }
-  else if (sec === 'abt') { $('g_text').value=''; $('g_force').checked=false; $('d_text2').value=''; $('d_force').checked=false; gImgB64=''; dImgB64=''; pickShow('g',''); pickShow('d',''); }
+  else if (sec === 'grp') { $('g_text').value=''; $('g_force').checked=false; gImgB64=''; pickShow('g',''); }
+  else if (sec === 'don') { $('d_text2').value=''; $('d_force').checked=false; dImgB64=''; pickShow('d',''); }
 }
 
 async function syncSec(sec){
@@ -729,15 +747,19 @@ async function syncSec(sec){
     $('i_interval').value = i.amount || 30;
     $('i_unit').value = i.unit || 'sec';
     $('i_kind').value = i.kind || 'info';
-  } else if (sec === 'abt') {
+  } else if (sec === 'grp' || sec === 'don') {
     var a = c.about || {};
-    $('g_text').value = (a.group && a.group.text) || '';
-    $('g_force').checked = !!(a.group && a.group.forceOnBoot);
-    $('d_text2').value = (a.donate && a.donate.text) || '';
-    $('d_force').checked = !!(a.donate && a.donate.forceOnBoot);
-    gImgB64 = (a.group && a.group.img) || '';
-    dImgB64 = (a.donate && a.donate.img) || '';
-    pickShow('g', gImgB64); pickShow('d', dImgB64);
+    if (sec === 'grp') {
+      $('g_text').value = (a.group && a.group.text) || '';
+      $('g_force').checked = !!(a.group && a.group.forceOnBoot);
+      gImgB64 = (a.group && a.group.img) || '';
+      pickShow('g', gImgB64);
+    } else {
+      $('d_text2').value = (a.donate && a.donate.text) || '';
+      $('d_force').checked = !!(a.donate && a.donate.forceOnBoot);
+      dImgB64 = (a.donate && a.donate.img) || '';
+      pickShow('d', dImgB64);
+    }
   }
   log('ok','已把云端 ' + SEC_NAME[sec] + ' 的内容填进表单');
 }
@@ -762,6 +784,8 @@ document.addEventListener('click', async function (ev) {
         if (!$('i_msg').value.trim()) { log('err','星空岛通知内容是空的'); return; }
         if (!$('i_on').checked) { $('i_on').checked = true; log('warn','开关是关的，已经帮你勾上'); }
       }
+      if (sec === 'grp' && !$('g_text').value.trim() && !gImgB64) { log('err','加群：文本和图片都是空的'); return; }
+      if (sec === 'don' && !$('d_text2').value.trim() && !dImgB64) { log('err','赞助：文本和图片都是空的'); return; }
       var ok = await upload('sec-' + sec, '本区已上传，软件最多 55 秒内生效。', sec);
       if (ok) {
         log('ok','本区上传完成，表单已清空');
