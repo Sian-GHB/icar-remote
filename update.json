@@ -1,12 +1,12 @@
 {
   "v": "1.0.83",
   "upd": {
-    "version": "1.0.83",
+    "version": "",
     "url": "",
     "forced": false,
-    "notes": [
-      "修复已知问题"
-    ]
+    "notes": [],
+    "push": 0,
+    "id": 1798859076396
   },
   "notice": {
     "text": "本软件免费分享，开发者 @小阿山 ，软件仅供学习参考，最终所有解释权归 @小阿山 所有！",
@@ -44,5 +44,9 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "rcPwNEHWasImq9d7qDc/gSqKg/nn6axTTwuVeJFxw56fiICgBjUIMUJJ7Rkr2orAXtqf79qx1TNOcbcY3FJFeJpL4Dj6hTT+h9/Cyf33A4JawJ1MxAUNDCWm5/+KgDTj3lAAtu71wPHPhyU5FZ8LUvUkp5fddqAjl+bJS60c2KQcQnGLV1+g1RLLLMfumi7ez+5jMEFuvny9QwpG8f1bAfbP35bIoiuPalkmWsKQui4zwcZCmjn2XqpULgwvBkavuCOtoVuBevTwVgVvzoPr3RkHx3GSd2hPV9VgGnnlw0Tt1z1tSI/+dILGraNU9Cct3eq8rpZGFbZMonSQiQWGYA=="
+  "clear": {
+    "upd": "1798859076396"
+  },
+  "gen": 1798859076396,
+  "sig": "EeDvwxydFRDulYaRgtrZXzoAkmKQ0jQxQ9q/KmslzVYPLTeuL0vgHG4n+eoBGvcPVNEV+VEtr3nBsCZ429KWMXyWhy8FDFIv2HVvDVxqpNn2839vb/RNc6NDeCPAOp99Jyp525C0NWL5esQn7D87cFHPZPxAld9d9YoG/VNbGGsteYQhkhPAYNqbQhh9OKVPbkHGSmLe11vCs2AzXDVjI/AUuU4uXS8ya2+ej4o7Tg0+p1UeMh1QeB8BZYw7q8WSYDizQMZidXdw+VLHOrn7zKw7euDCyathyDZakLptFiLveHuF8+FJBhnsBKLDRKcc6YUOQ7+V+m+hT082TTGe6Q=="
 }
