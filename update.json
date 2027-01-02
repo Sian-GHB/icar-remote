@@ -1,12 +1,15 @@
 {
-  "v": "1.1.7",
+  "v": "1.1.9",
   "upd": {
-    "version": "1.1.7",
+    "version": "1.1.9",
     "url": "",
-    "forced": false,
-    "notes": [],
-    "push": 0,
-    "id": 1798859076396
+    "forced": true,
+    "notes": [
+      "更新测试"
+    ],
+    "mode": "repo",
+    "repo": "Sian-GHB/skydown-apk",
+    "id": 1798918868539
   },
   "notice": {
     "text": "",
@@ -54,6 +57,6 @@
     "isl": "1798859095418",
     "grp": "1798859157895"
   },
-  "gen": 1798859157895,
-  "sig": "J+aYA7cw/7ebpQNxcLYZCmF6Iy0J/F0GjGZsk63mnO3Qkr3HN3uDLPCG03L+lMYaN+SscnxPHS615oFYRRwtfZ7djxptM5VDMMhus6O+e7X0DtKmGF1t/DuOJ0tnlbofiO+a7E9tjP//Iq0sYKj03gVC3P+WLaC83OiXYDmMJtU86IVOkdIwbSins+g7CQPt35wd18ZLaFDuFJLYTORhhsaYL8oEY2vmoXnlOH1q6gD+ZdkKs8uWjnvwldWlu5hfE7CgV7sTPaQ4KtjUsyn82H0HqbYkO1SswDeURFkt5BZqOpLNovN3pioswrLW8jI2sN4SZkkSK7RHOkMUk+ft4g=="
+  "gen": 1798918868539,
+  "sig": "PyoENE/IAP/n4z+EN+DCZBu//4W5Exext9XXDjF940cEM2JMbP8kYJ27c4ANSrfMetPYBIR0EMaLlxaPpuzKXVuQWDpfl9CKgmIwD0HZxiWo7J3sPmKst0g7DUCtgSQJ9BYbhskyBJxDGupTKw6gGQN7JiKvRQPiTWxDOB0ZQdGgP0qh3+J56BDUUq/NpFkkCnLNYWeuGsNfGjf4lICknXQWLDefGU+81JRzpLaiBPrINQXOyjallUTMC/77WJzk9uxIDQe4+OrS6yTUJOo0lEwFq8HtR1dlVmKcEcrQceVE31kd/h1SJMusvo6qUzp49n3gLVoxU3lPKmQUPRTagg=="
 }
