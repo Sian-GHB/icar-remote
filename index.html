@@ -898,14 +898,15 @@ function syncCloudVer(){
         // 长按文件行 / 标签 → 弹详细解释（小白提示）
         var fp2 = el.getAttribute('data-file');
         if (fp2) {
-          var hold = 0;
-          var startHold = function(){ hold = setTimeout(function(){ showDoc(fp2); }, 520); };
+          var hold = 0, longPressed = false;
+          var startHold = function(){ longPressed = false; hold = setTimeout(function(){ longPressed = true; showDoc(fp2); }, 520); };
           var cancelHold = function(){ if (hold) { clearTimeout(hold); hold = 0; } };
           el.addEventListener('pointerdown', startHold);
           el.addEventListener('pointerup', cancelHold);
           el.addEventListener('pointerleave', cancelHold);
           el.addEventListener('pointercancel', cancelHold);
-          el.addEventListener('contextmenu', function(e){ e.preventDefault(); showDoc(fp2); });
+          el.addEventListener('contextmenu', function(e){ e.preventDefault(); longPressed = true; showDoc(fp2); });
+          el.addEventListener('click', function(e){ if (longPressed) { e.stopImmediatePropagation(); e.preventDefault(); longPressed = false; } }, true);
         }
 
       });
