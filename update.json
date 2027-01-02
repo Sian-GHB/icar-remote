@@ -16,7 +16,7 @@
   },
   "disable": {
     "on": false,
-    "msg": "想操逼，各位集资点"
+    "msg": "本软件已暂停使用，请等候通知。"
   },
   "kill": false,
   "island": {
@@ -44,5 +44,5 @@
   "fb": {
     "repo": "Sian-GHB/icar-feedback"
   },
-  "sig": "f5HlNq/KTUYyNtF3kHdcvsHl+ZLVbszNU2kFyZ8yt2y6QD4Lw9Z9QTNfDffaYTKYjEB/jhnzGZfSNOzwiggCZ2eIaYzv/yAMZEPeFrfH9nPsuGTy/D6/Pu096NxRtYucWpNC0wvwXhtr3IoxEBkyqewWSi+AycdjonfK7yKHaUPIjh9n7eyQXXop4nDeWNrzC7ajG6wFMIkh0sjfMZS7U+qLNRf/vWVy1iFHQx6tivyXEKb26Py55CGFLNeGVr1HHHhGchWz8Z/GSkx6avqpAhd3yiN2hN37PneugFL9o/CnYDL4/mJBogRQjpNo7NAgvJxAx2hoPtzOGplb+ALf+Q=="
+  "sig": "sMt0uUfHhK4Q7fSSw6HgRnZIH9u7fxRiQJJ6UUiORIxSYpGSFpVF6GUPJernnjmJYuxBYHGvYEtKBUEsMyab+xzcZcFBeCSzgqDK2IOz9O3ZKnsIhCIItxYx+T/x+apsGMEAPmCPa2Rey0N+W8NQRBLEz+58ckVwqG3ndTvFw0SWWqefCbk1lGHvFXJe6Dkogd8BbQs+I12/gFBh5lPi/WpjuMnuwdQtEjsWfmNV70loLbTqPN+IKE9ynKRdkZDPeN6IOB/VLXwqoU0ca5hHZDubUuQPGGWkSAOGNGkMy4qzZOlj8FmTPp8JnMuUuc0563IL5zXPaj6HeYzLERxmeg=="
 }
